@@ -1,6 +1,6 @@
 # Krea 2 Turbo
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/krea/Krea-2-Turbo) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/krea2.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/krea/Krea-2-Turbo) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/krea2.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -34,7 +34,7 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/krea2.api.json) — `krea2/generate`, версия 1, 8 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/krea2.api.json) — `krea2/generate`, версия 1, 8 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -44,4 +44,4 @@
 
 Теги для выбора на сайте — Иллюстрация, Мультяшный стиль, Стилизация, Быстрые эскизы.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/krea2.api.json) — Описать сюжет, материал, свет и технику исполнения.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/krea2.api.json) — Описать сюжет, материал, свет и технику исполнения.

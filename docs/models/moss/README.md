@@ -1,6 +1,6 @@
 # MOSS Image SFT
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/moss.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/moss.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -35,7 +35,7 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/moss.api.json) — `moss/generate`, версия 1, 36 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/moss.api.json) — `moss/generate`, версия 1, 36 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -45,9 +45,9 @@
 
 Теги для выбора на сайте — Надписи, Дизайн, Композиция.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/moss.api.json) — Описать макет по областям, указать текст и исключить лишние элементы.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/moss.api.json) — Описать макет по областям, указать текст и исключить лишние элементы.
 
-- [Правка](../../../src/ComfyUI.Web/Workflows/moss.edit.api.json) — один референс, MOSS Edit LoRA rank 64, Moss-Image-Edit, 30 шагов, CFG 4, два TextEncodeMOSSImageEdit, около 1 Мп. Проверено 2026.12.18 на локальном INT8, получен PNG 832×1248.
+- [Правка](../../../src/RenderCantata.Web/Workflows/moss.edit.api.json) — один референс, MOSS Edit LoRA rank 64, Moss-Image-Edit, 30 шагов, CFG 4, два TextEncodeMOSSImageEdit, около 1 Мп. Проверено 2026.12.18 на локальном INT8, получен PNG 832×1248.
 
 - По маске · Выделите прямоугольники и опишите правку. Граф возвращает изменённые области поверх исходника. Возможны швы на границах. moss.mask.api.json · ImageCompositeMasked после декодирования, без обучения или нативного inpaint.
 

@@ -1,6 +1,6 @@
 # MiniMax H3 Image
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/minimax-image.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/minimax-image.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -33,8 +33,8 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/minimax-image.generate.api.json) — `minimax-image/generate`, версия 1, 6 шагов.
-- [Правка](../../../src/ComfyUI.Web/Workflows/minimax-image.api.json) — `minimax-image/edit`, версия 1, 6 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/minimax-image.generate.api.json) — `minimax-image/generate`, версия 1, 6 шагов.
+- [Правка](../../../src/RenderCantata.Web/Workflows/minimax-image.api.json) — `minimax-image/edit`, версия 1, 6 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -44,5 +44,5 @@
 
 Теги для выбора на сайте — Фотореализм, Правка, Несколько фото.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/minimax-image.generate.api.json) — Создать детализированную сцену со светом и фактурами.
-- [Правка](../../../src/ComfyUI.Web/Workflows/minimax-image.api.json) — Изменить первое фото с опорой на остальные. Укажите номера изображений.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/minimax-image.generate.api.json) — Создать детализированную сцену со светом и фактурами.
+- [Правка](../../../src/RenderCantata.Web/Workflows/minimax-image.api.json) — Изменить первое фото с опорой на остальные. Укажите номера изображений.

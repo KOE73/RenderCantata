@@ -1,4 +1,4 @@
-# ComfyUI Web contributor instructions
+# RenderCantata contributor instructions
 
 Read [engineering](agents/engineering.md), [requirements](docs/requirements.ru.md) and [UI rules](docs/ui-principles.md) before editing. Work only inside this application. Never include operator scripts, machine paths, credentials, domain names, private data, rendered media, database files or build output in source. Do not depend on a sibling checkout.
 

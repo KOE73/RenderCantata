@@ -1,0 +1,13 @@
+@page "/queue"
+<PageTitle>Очередь и журнал — RenderCantata</PageTitle>
+
+<section class="panel studio-panel" data-queue>
+    <h1>Очередь и журнал</h1>
+    <div class="studio-table queue-table">
+        <table>
+            <thead><tr><th>Модель</th><th>Состояние</th><th>Поставлено</th><th>Начато</th><th>Завершено</th><th>В очереди, с</th><th>Рендер, с</th><th>Размер</th><th>Формат</th><th>Результат</th></tr></thead>
+            <tbody id="queue-rows"></tbody>
+        </table>
+    </div>
+    <output id="queue-status" aria-live="polite"></output>
+</section>

@@ -1,6 +1,6 @@
 # Ideogram 4 NVFP4
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/ideogram-ai/ideogram-4-nf4) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/ideogram4.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/ideogram-ai/ideogram-4-nf4) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/ideogram4.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -42,4 +42,4 @@
 
 ## Архивный сценарий
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/ideogram4.api.json) — `ideogram4/generate`, версия 1, 24 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/ideogram4.api.json) — `ideogram4/generate`, версия 1, 24 шагов.

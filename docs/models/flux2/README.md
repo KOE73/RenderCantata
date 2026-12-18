@@ -1,6 +1,6 @@
 # FLUX.2 Klein Distilled
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/flux2.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/flux2.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -38,7 +38,7 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/flux2.api.json) — `flux2/generate`, версия 1, 4 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/flux2.api.json) — `flux2/generate`, версия 1, 4 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -48,7 +48,7 @@
 
 Теги для выбора на сайте — Быстрые эскизы, Иллюстрация.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/flux2.api.json) — Быстро перебрать разные композиции и стили по одному описанию.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/flux2.api.json) — Быстро перебрать разные композиции и стили по одному описанию.
 
 ## Текущие режимы сайта · FLUX.2 Klein Distilled
 

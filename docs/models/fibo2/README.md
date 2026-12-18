@@ -1,6 +1,6 @@
 # FIBO 2 Edit Turbo
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/briaai/Fibo-2.0-edit-turbo) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/fibo2.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/briaai/Fibo-2.0-edit-turbo) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/fibo2.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -33,8 +33,8 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/fibo2.generate.api.json) — `fibo2/generate`, версия 1, 4 шагов.
-- [Правка](../../../src/ComfyUI.Web/Workflows/fibo2.api.json) — `fibo2/edit`, версия 1, 4 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/fibo2.generate.api.json) — `fibo2/generate`, версия 1, 4 шагов.
+- [Правка](../../../src/RenderCantata.Web/Workflows/fibo2.api.json) — `fibo2/edit`, версия 1, 4 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -44,7 +44,7 @@
 
 Теги для выбора на сайте — Правка, Предметы, Надписи.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/fibo2.generate.api.json) — Эксперимент без исходника. Для основной задачи модели выберите правку.
-- [Правка](../../../src/ComfyUI.Web/Workflows/fibo2.api.json) — Заменить деталь на фото. Опишите, что оставить нетронутым.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/fibo2.generate.api.json) — Эксперимент без исходника. Для основной задачи модели выберите правку.
+- [Правка](../../../src/RenderCantata.Web/Workflows/fibo2.api.json) — Заменить деталь на фото. Опишите, что оставить нетронутым.
 
 - По маске · Выделите прямоугольники и опишите правку. Граф возвращает изменённые области поверх исходника. Возможны швы на границах. fibo2.mask.api.json · ImageCompositeMasked после декодирования, без обучения или нативного inpaint.

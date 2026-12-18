@@ -1,6 +1,6 @@
 # FLUX.3 Klein
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/black-forest-labs/flux-3-image-klein) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/flux3.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/black-forest-labs/flux-3-image-klein) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/flux3.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -35,8 +35,8 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/flux3.generate.api.json) — `flux3/generate`, версия 1, 16 шагов.
-- [Правка](../../../src/ComfyUI.Web/Workflows/flux3.api.json) — `flux3/edit`, версия 1, 16 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/flux3.generate.api.json) — `flux3/generate`, версия 1, 16 шагов.
+- [Правка](../../../src/RenderCantata.Web/Workflows/flux3.api.json) — `flux3/edit`, версия 1, 16 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -46,7 +46,7 @@
 
 Теги для выбора на сайте — Правка, Композиция, Несколько фото.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/flux3.generate.api.json) — Построить новую сцену по описанию.
-- [Правка](../../../src/ComfyUI.Web/Workflows/flux3.api.json) — Собрать сцену из исходников или заменить объект. Укажите, что взять с каждого фото.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/flux3.generate.api.json) — Построить новую сцену по описанию.
+- [Правка](../../../src/RenderCantata.Web/Workflows/flux3.api.json) — Собрать сцену из исходников или заменить объект. Укажите, что взять с каждого фото.
 
 - Перемещение · Обведите объект, затем его новое положение. Промпт описывает объект и что нужно изменить.

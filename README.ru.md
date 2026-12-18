@@ -1,4 +1,4 @@
-# ComfyUI Web
+# RenderCantata
 
 [English](README.md) · [Справочник моделей](docs/models/README.md) · [Развёртывание](docs/readme_deployment_ru.md)
 
@@ -11,15 +11,17 @@
 
 ## Быстрый запуск на доверенном компьютере Windows
 
-Установите .NET 11 SDK, настройте источник NuGet с пакетами DevExpress из [файла проекта](src/ComfyUI.Web/ComfyUI.Web.csproj) и запустите ComfyUI. Для проверки звука и видео потребуется ffprobe в PATH.
+Установите .NET 11 SDK, настройте источник NuGet с пакетами DevExpress из [файла проекта](src/RenderCantata.Web/RenderCantata.Web.csproj) и запустите ComfyUI. Для проверки звука и видео потребуется ffprobe в PATH.
 
 ```powershell
-dotnet run --project src/ComfyUI.Web --no-launch-profile
+dotnet run --project src/RenderCantata.Web --no-launch-profile
 ```
 
 Откройте [студию](http://127.0.0.1:5296/). В локальном режиме любой процесс компьютера может обращаться к сайту с правами владельца. Не открывайте этот порт через прокси. Для нескольких пользователей настройте [доменный режим](docs/readme_deployment_ru.md).
 
-Кнопка «Проверить модели» показывает недостающие узлы и веса. Веса скачиваются отдельно. Состав режимов описан в [каталоге](src/ComfyUI.Web/Catalog/models.json). У каждой модели свои условия использования.
+Кнопка «Проверить модели» показывает недостающие узлы и веса. Веса скачиваются отдельно. Состав режимов описан в [каталоге](src/RenderCantata.Web/Catalog/models.json). У каждой модели свои условия использования.
+
+[Сборка без входа](docs/readme_deployment_ru.md#отдельная-сборка-без-входа) · `dotnet publish src/RenderCantata.Web -c Release -p:StudioSecurity=false -o ./artifacts/standalone`. Только для одного доверенного компьютера.
 
 ## Автор и другие проекты
 

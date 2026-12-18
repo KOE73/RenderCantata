@@ -1,6 +1,6 @@
 # Qwen-Image 2.1
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/Qwen/Qwen-Image-2.1) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/qwen.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/Qwen/Qwen-Image-2.1) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/qwen.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -41,8 +41,8 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/qwen.generate.api.json) — `qwen/generate`, версия 1, 25 шагов.
-- [Правка](../../../src/ComfyUI.Web/Workflows/qwen.api.json) — `qwen/edit`, версия 1, 25 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/qwen.generate.api.json) — `qwen/generate`, версия 1, 25 шагов.
+- [Правка](../../../src/RenderCantata.Web/Workflows/qwen.api.json) — `qwen/edit`, версия 1, 25 шагов.
 
 Теперь у сайта два отдельных файла. Разметка первого референса входит в edit. Нумерованные рамки наносятся на копию, подписи идут в инструкцию. Это визуальные указания без жёсткой маски. Для разметки используется Windows.
 
@@ -54,9 +54,9 @@
 
 Теги для выбора на сайте — Правка, Мультяшный стиль, Надписи, Портрет, Иллюстрация.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/qwen.generate.api.json) — Создать изображение по описанию на выбранном холсте.
-- [Правка](../../../src/ComfyUI.Web/Workflows/qwen.api.json) — Сохранить форму первого кадра с округлением до 32 пикселей и площадью около 1 Мп.
-- [Правка с обрезкой](../../../src/ComfyUI.Web/Workflows/qwen.crop.api.json) — Сначала обрезать один исходник по центру под выбранные пропорции и масштабировать, затем выполнить правку. Края могут пропасть.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/qwen.generate.api.json) — Создать изображение по описанию на выбранном холсте.
+- [Правка](../../../src/RenderCantata.Web/Workflows/qwen.api.json) — Сохранить форму первого кадра с округлением до 32 пикселей и площадью около 1 Мп.
+- [Правка с обрезкой](../../../src/RenderCantata.Web/Workflows/qwen.crop.api.json) — Сначала обрезать один исходник по центру под выбранные пропорции и масштабировать, затем выполнить правку. Края могут пропасть.
 
 В третьем графе ImageScale (11) получает первый LoadImage, crop=center, lanczos. TextEncodeQwenImage21 получает подготовленный кадр, resolution=0. Ввод кратен 32. Разметку наносим до обрезки.
 

@@ -1,6 +1,6 @@
 # Развёртывание
 
-Из корня проекта выполните `dotnet build ComfyUI.Web.slnx`, затем `dotnet publish src/ComfyUI.Web -c Release -o $env:STUDIO_APP`. Укажите в STUDIO_APP отдельный пустой каталог вне исходников. Для сборки нужны SDK .NET 11 и доступ к пакетам DevExpress. Запускайте приложение из каталога публикации.
+Из корня проекта выполните `dotnet build RenderCantata.slnx`, затем `dotnet publish src/RenderCantata.Web -c Release -o $env:STUDIO_APP`. Укажите в STUDIO_APP отдельный пустой каталог вне исходников. Для сборки нужны SDK .NET 11 и доступ к пакетам DevExpress. Запускайте приложение из каталога публикации.
 
 ## Один пользователь
 
@@ -11,3 +11,15 @@
 Передайте абсолютный путь к внешнему JSON через `--StudioConfig`. Укажите Security:Mode со значением Domain, Domain:Name, Domain:AdministratorSid, PublicUrl, Storage:Root, Storage:MediaRoot и ComfyUI:BaseUrl. В Kestrel:Endpoints настройте HTTPS, Http1, доверенный сертификат и отдельный порт. Проверьте HTTP SPN учётной записи процесса. Храните закрытые настройки вне приложения. Storage:BackendInput и Storage:BackendOutput нужны для обзора файлов движка. Gallery:Attempts задаёт начальные сравнительные примеры. Остальное публикуется из истории.
 
 Базу SQLite держите на локальном диске. Перед сменой корня медиа дождитесь освобождения очереди, остановите сайт и сделайте копию базы. Скопируйте дерево медиа без переименования. Сверьте файлы и права чтения и записи от имени процесса. Задайте новый абсолютный Storage:MediaRoot, запустите сайт, проверьте прежний результат и новую загрузку. До проверки сохраните исходную копию.
+
+## Отдельная сборка без входа
+
+```powershell
+dotnet publish src/RenderCantata.Web -c Release -p:StudioSecurity=false -o ./artifacts/standalone
+cd ./artifacts/standalone
+.\RenderCantata.Web.exe
+```
+
+Используйте отдельную пустую папку публикации. Сборка работает только на этом компьютере. В ней отсутствуют Windows Negotiate, XAF Security, управление пользователями и доменный мост MCP. Для хранения истории остаются XPO и компоненты XAF для работы с данными. Доступ к генерации, хранилищу и MCP получают все локальные процессы. Не перенаправляйте порт в сеть.
+
+По умолчанию база находится в `%LOCALAPPDATA%/RenderCantata.Web/Standalone`. Можно указать пустую папку через `--Local:Root`. У этой сборки собственный формат владельца. Базы защищённой сборки, доменная конфигурация и дополнительные точки Kestrel отклоняются. Обычная сборка выполняется без параметра StudioSecurity и сохраняет режимы Local и Domain.

@@ -1,6 +1,6 @@
 # Ideogram 4.6
 
-[Назад к списку](../README.md) · [Источник по модели](https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/ideogram.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/ideogram.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -41,8 +41,8 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/ideogram.generate.api.json) — `ideogram/generate`, версия 1, 12 шагов.
-- [Правка](../../../src/ComfyUI.Web/Workflows/ideogram.api.json) — `ideogram/edit`, версия 1, 12 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/ideogram.generate.api.json) — `ideogram/generate`, версия 1, 12 шагов.
+- [Правка](../../../src/RenderCantata.Web/Workflows/ideogram.api.json) — `ideogram/edit`, версия 1, 12 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -52,7 +52,7 @@
 
 Теги для выбора на сайте — Надписи, Дизайн, Плакаты, Правка.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/ideogram.generate.api.json) — Собрать афишу с заголовком, цветами и сценой.
-- [Правка](../../../src/ComfyUI.Web/Workflows/ideogram.api.json) — Изменить оформление по образцу. Перечислите, что нужно сохранить.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/ideogram.generate.api.json) — Собрать афишу с заголовком, цветами и сценой.
+- [Правка](../../../src/RenderCantata.Web/Workflows/ideogram.api.json) — Изменить оформление по образцу. Перечислите, что нужно сохранить.
 
 - Snapback · Вернуть исходные пиксели в неизменённых местах. Слабые изменения цвета могут пропасть.

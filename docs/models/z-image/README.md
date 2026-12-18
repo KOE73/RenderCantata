@@ -1,6 +1,6 @@
 # Z-Image Turbo
 
-[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) · [Шаблон сайта](../../../src/ComfyUI.Web/Workflows/z-image.api.json)
+[Назад к списку](../README.md) · [Источник по модели](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) · [Шаблон сайта](../../../src/RenderCantata.Web/Workflows/z-image.api.json)
 
 ## Что уже подключено на 2026.12.17
 
@@ -35,7 +35,7 @@
 
 ## Активные сценарии после разделения
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/z-image.api.json) — `z-image/generate`, версия 1, 10 шагов.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/z-image.api.json) — `z-image/generate`, версия 1, 10 шагов.
 
 ## Мини-гид · 2026.12.17
 
@@ -45,4 +45,4 @@
 
 Теги для выбора на сайте — Фотореализм, Быстрые эскизы, Надписи.
 
-- [По тексту](../../../src/ComfyUI.Web/Workflows/z-image.api.json) — Описать объект, освещение и ракурс, указать короткие надписи в кавычках.
+- [По тексту](../../../src/RenderCantata.Web/Workflows/z-image.api.json) — Описать объект, освещение и ракурс, указать короткие надписи в кавычках.
