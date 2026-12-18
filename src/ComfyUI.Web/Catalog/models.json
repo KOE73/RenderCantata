@@ -1,0 +1,974 @@
+[
+  {
+    "id": "ideogram",
+    "name": "Ideogram 4.6 INT8",
+    "logo": "ideogram.svg",
+    "officialPage": "https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "ideogram.generate.api.json",
+        "version": 1,
+        "stepsNode": "11",
+        "steps": 12,
+        "sizeNodes": [
+          "16",
+          "11"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "ideogram",
+        "purpose": "Собрать афишу с заголовком, цветами и сценой.",
+        "multiple": 16
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "ideogram.api.json",
+        "version": 2,
+        "stepsNode": "11",
+        "steps": 12,
+        "sizeNodes": [
+          "16",
+          "11"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "instruction",
+        "referenceNode": "6",
+        "referencePrefix": "image",
+        "firstReference": 0,
+        "purpose": "Изменить оформление по образцу. Перечислите, что нужно сохранить.",
+        "multiple": 16
+      },
+      {
+        "id": "snapback",
+        "name": "Snapback",
+        "template": "ideogram.snap.api.json",
+        "version": 2,
+        "stepsNode": "11",
+        "steps": 12,
+        "sizeNodes": [
+          "16",
+          "11"
+        ],
+        "geometry": "reference",
+        "negative": null,
+        "caption": "instruction",
+        "referenceNode": "6",
+        "referencePrefix": "image",
+        "firstReference": 0,
+        "purpose": "Вернуть исходные пиксели в неизменённых местах. Слабые изменения цвета могут пропасть.",
+        "multiple": 32
+      }
+    ],
+    "tags": [
+      "Надписи",
+      "Дизайн",
+      "Плакаты",
+      "Правка"
+    ],
+    "focus": "Плакаты, обложки и графический дизайн с текстом.",
+    "strength": "Умеет совмещать надписи со сценой. Укажите точную фразу в кавычках и её положение.",
+    "limitation": "Длинные подписи требуют вычитки. Snapback работает с исходником 256–2048 пикселей. Палитру и макет описывайте словами."
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen-Image 2.1",
+    "logo": "qwen.png",
+    "officialPage": "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "qwen.generate.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 25,
+        "sizeNodes": [
+          "11"
+        ],
+        "geometry": "half",
+        "negative": "encoded",
+        "caption": "plain",
+        "purpose": "Создать изображение по описанию на выбранном холсте.",
+        "multiple": 32
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "qwen.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 25,
+        "sizeNodes": [],
+        "geometry": "reference",
+        "negative": "encoded",
+        "caption": "plain",
+        "referenceNode": "5",
+        "referencePrefix": "image_",
+        "firstReference": 1,
+        "annotation": "outline",
+        "purpose": "Сохранить форму первого кадра с округлением до 32 пикселей и площадью около 1 Мп.",
+        "multiple": 32
+      },
+      {
+        "id": "crop",
+        "name": "Правка с обрезкой",
+        "template": "qwen.crop.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 25,
+        "sizeNodes": [
+          "11"
+        ],
+        "geometry": "canvas",
+        "negative": "encoded",
+        "caption": "plain",
+        "referenceNode": "5",
+        "referencePrefix": "image_",
+        "firstReference": 1,
+        "annotation": "outline",
+        "firstImageNode": "11",
+        "maxReferences": 1,
+        "purpose": "Сначала обрезать один исходник по центру под выбранные пропорции и масштабировать, затем выполнить правку. Края могут пропасть.",
+        "multiple": 32
+      },
+      {
+        "id": "rgba",
+        "name": "Прозрачный PNG",
+        "template": "qwen.generate.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 25,
+        "sizeNodes": [
+          "11"
+        ],
+        "geometry": "half",
+        "negative": "encoded",
+        "caption": "plain",
+        "purpose": "Создать отдельный объект на прозрачном фоне. Опишите объект.",
+        "multiple": 32,
+        "prefix": "This is an RGBA image with transparency. The background is fully transparent. The image has an alpha channel. "
+      },
+      {
+        "id": "extract",
+        "name": "Убрать фон",
+        "template": "qwen.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 25,
+        "sizeNodes": [],
+        "geometry": "reference",
+        "negative": "encoded",
+        "caption": "plain",
+        "referenceNode": "5",
+        "referencePrefix": "image_",
+        "firstReference": 1,
+        "annotation": null,
+        "purpose": "Оставить указанный объект на прозрачном фоне. Контуры генерируются заново.",
+        "multiple": 32,
+        "prefix": "Extract the subject of the first image into an RGBA image with transparent background. Preserve its details. ",
+        "maxReferences": 1
+      },
+      {
+        "id": "mask",
+        "name": "По маске",
+        "template": "qwen.mask.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 25,
+        "sizeNodes": [],
+        "geometry": "reference",
+        "negative": "encoded",
+        "caption": "plain",
+        "referenceNode": "5",
+        "referencePrefix": "image_",
+        "firstReference": 1,
+        "annotation": "mask",
+        "purpose": "Выделите прямоугольники и опишите правку. Граф возвращает изменённые области поверх исходника. Возможны швы на границах.",
+        "multiple": 32,
+        "maxReferences": 1
+      }
+    ],
+    "tags": [
+      "Правка",
+      "Мультяшный стиль",
+      "Надписи",
+      "Портрет",
+      "Иллюстрация",
+      "Прозрачность"
+    ],
+    "focus": "Генерация и редактирование сложных сцен, текста и деталей.",
+    "strength": "Удобно менять одежду, фон и надписи, задавать разные роли исходникам. На первом можно подписать рамки.",
+    "limitation": "В обычной правке рамки служат подсказкой. В режиме маски области вклеиваются в исходник. В прозрачных режимах проверяйте края и тени, результат зависит от описания."
+  },
+  {
+    "id": "flux3",
+    "name": "FLUX.3 Klein",
+    "logo": "flux3.png",
+    "officialPage": "https://huggingface.co/black-forest-labs/flux-3-image-klein",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "flux3.generate.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 16,
+        "sizeNodes": [
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "purpose": "Построить новую сцену по описанию.",
+        "multiple": 16
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "flux3.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 16,
+        "sizeNodes": [
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "referenceNode": "6",
+        "referencePrefix": "image",
+        "firstReference": 0,
+        "purpose": "Собрать сцену из исходников или заменить объект. Укажите, что взять с каждого фото.",
+        "multiple": 16
+      },
+      {
+        "id": "move",
+        "name": "Перемещение",
+        "template": "flux3.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 16,
+        "sizeNodes": [
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "referenceNode": "6",
+        "referencePrefix": "image",
+        "firstReference": 0,
+        "purpose": "Обведите объект, затем его новое положение. Промпт описывает объект и что нужно изменить.",
+        "multiple": 16,
+        "annotation": "move"
+      }
+    ],
+    "tags": [
+      "Правка",
+      "Композиция",
+      "Несколько фото"
+    ],
+    "focus": "Правка по инструкции и объединение объектов из разных источников.",
+    "strength": "Можно задать, откуда взять персонажа, предмет и окружение. Порядок исходников важен.",
+    "limitation": "Сложные сцены могут смешивать роли. В этой схеме нет отдельного негативного промпта."
+  },
+  {
+    "id": "ideogram4",
+    "enabled": false,
+    "name": "Ideogram 4 NVFP4",
+    "logo": "ideogram.svg",
+    "officialPage": "https://huggingface.co/ideogram-ai/ideogram-4-nf4",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "ideogram4.api.json",
+        "version": 1,
+        "stepsNode": "13",
+        "steps": 24,
+        "sizeNodes": [
+          "13",
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "ideogram"
+      }
+    ]
+  },
+  {
+    "id": "flux2",
+    "name": "FLUX.2 Klein Distilled",
+    "logo": "flux3.png",
+    "officialPage": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "flux2.api.json",
+        "version": 1,
+        "stepsNode": "15",
+        "steps": 4,
+        "sizeNodes": [
+          "15",
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "purpose": "Быстро перебрать разные композиции и стили по одному описанию.",
+        "multiple": 16
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "flux2.edit.api.json",
+        "version": 1,
+        "stepsNode": "15",
+        "steps": 4,
+        "sizeNodes": [
+          "15",
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "purpose": "Изменить одно изображение по инструкции с опорой на его визуальные признаки.",
+        "multiple": 16,
+        "referenceNode": "21",
+        "directInput": "image",
+        "maxReferences": 1
+      },
+      {
+        "id": "pair",
+        "name": "Композиция",
+        "template": "flux2.pair.api.json",
+        "version": 1,
+        "stepsNode": "15",
+        "steps": 4,
+        "sizeNodes": [
+          "15",
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "purpose": "Добавьте два фото и укажите, какие детали взять с первого и второго.",
+        "multiple": 16,
+        "referenceNode": "21",
+        "directInput": "image",
+        "maxReferences": 2,
+        "minReferences": 2,
+        "secondReferenceNode": "25"
+      }
+    ],
+    "tags": [
+      "Быстрые эскизы",
+      "Иллюстрация",
+      "Правка"
+    ],
+    "focus": "Быстрое получение вариантов на компактной модели.",
+    "strength": "Четыре шага для набросков композиции и сравнения идей.",
+    "limitation": "Правка принимает один исходник, композиция — два. При смене пропорций композиция может измениться."
+  },
+  {
+    "id": "flux2-base",
+    "name": "FLUX.2 Klein Base",
+    "logo": "flux3.png",
+    "officialPage": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "flux2-base.api.json",
+        "version": 1,
+        "stepsNode": "15",
+        "steps": 50,
+        "sizeNodes": [
+          "15",
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": "clone",
+        "caption": "plain",
+        "purpose": "Создать сцену с отдельным описанием нежелательных деталей.",
+        "multiple": 16
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "flux2-base.edit.api.json",
+        "version": 1,
+        "stepsNode": "15",
+        "steps": 50,
+        "sizeNodes": [
+          "15",
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": "clone",
+        "caption": "plain",
+        "purpose": "Изменить одно изображение по инструкции с опорой на его визуальные признаки.",
+        "multiple": 16,
+        "referenceNode": "21",
+        "directInput": "image",
+        "maxReferences": 1
+      },
+      {
+        "id": "pair",
+        "name": "Композиция",
+        "template": "flux2-base.pair.api.json",
+        "version": 1,
+        "stepsNode": "15",
+        "steps": 50,
+        "sizeNodes": [
+          "15",
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": "clone",
+        "caption": "plain",
+        "purpose": "Добавьте два фото и укажите, какие детали взять с первого и второго.",
+        "multiple": 16,
+        "referenceNode": "21",
+        "directInput": "image",
+        "maxReferences": 2,
+        "minReferences": 2,
+        "secondReferenceNode": "25"
+      }
+    ],
+    "tags": [
+      "Композиция",
+      "Тонкая настройка",
+      "Правка"
+    ],
+    "focus": "Базовая версия для экспериментов, обучения и настройки.",
+    "strength": "На сайте можно менять число шагов и задавать нежелательные детали.",
+    "limitation": "Правка принимает один исходник, композиция — два. При смене пропорций композиция может измениться."
+  },
+  {
+    "id": "fibo2",
+    "name": "FIBO 2 Edit Turbo",
+    "logo": null,
+    "officialPage": "https://huggingface.co/briaai/Fibo-2.0-edit-turbo",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "fibo2.generate.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 4,
+        "sizeNodes": [
+          "5"
+        ],
+        "geometry": "canvas",
+        "negative": "encoded",
+        "caption": "plain",
+        "purpose": "Эксперимент без исходника. Для основной задачи модели выберите правку.",
+        "multiple": 16
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "fibo2.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 4,
+        "sizeNodes": [
+          "5"
+        ],
+        "geometry": "canvas",
+        "negative": "encoded",
+        "caption": "plain",
+        "referenceNode": "5",
+        "referencePrefix": "image_",
+        "firstReference": 1,
+        "purpose": "Заменить деталь на фото. Опишите, что оставить нетронутым.",
+        "multiple": 16
+      },
+      {
+        "id": "mask",
+        "name": "По маске",
+        "template": "fibo2.mask.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 4,
+        "sizeNodes": [],
+        "geometry": "reference",
+        "negative": "encoded",
+        "caption": "plain",
+        "referenceNode": "5",
+        "referencePrefix": "image_",
+        "firstReference": 1,
+        "purpose": "Выделите прямоугольники и опишите правку. Граф возвращает изменённые области поверх исходника. Возможны швы на границах.",
+        "multiple": 16,
+        "maxReferences": 1,
+        "annotation": "mask"
+      }
+    ],
+    "tags": [
+      "Правка",
+      "Предметы",
+      "Надписи"
+    ],
+    "focus": "Быстрые изменения готового изображения по инструкции.",
+    "strength": "Подходит для замены предмета, материала и надписи с сохранением окружения.",
+    "limitation": "Текстовый режим и негативный промпт экспериментальные. У одиночного исходника при смене пропорций могут обрезаться края."
+  },
+  {
+    "id": "krea2",
+    "name": "Krea 2 Turbo",
+    "logo": null,
+    "officialPage": "https://huggingface.co/krea/Krea-2-Turbo",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "krea2.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 8,
+        "sizeNodes": [
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "purpose": "Описать сюжет, материал, свет и технику исполнения.",
+        "multiple": 16
+      }
+    ],
+    "tags": [
+      "Иллюстрация",
+      "Мультяшный стиль",
+      "Стилизация",
+      "Быстрые эскизы"
+    ],
+    "focus": "Художественная стилизация и поиск визуального решения.",
+    "strength": "Попробуйте разные техники, например рисунок мелом, бумажную аппликацию или мультяшную иллюстрацию.",
+    "limitation": "В этой схеме стиль задаётся словами. Нет переноса по картинке и негативного поля."
+  },
+  {
+    "id": "minimax-image",
+    "name": "MiniMax H3 Image",
+    "logo": null,
+    "officialPage": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "minimax-image.generate.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 6,
+        "sizeNodes": [
+          "5"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "purpose": "Создать детализированную сцену со светом и фактурами.",
+        "multiple": 32
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "minimax-image.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 6,
+        "sizeNodes": [
+          "5"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "referenceNode": "5",
+        "referencePrefix": "image_",
+        "firstReference": 1,
+        "purpose": "Изменить первое фото с опорой на остальные. Укажите номера изображений.",
+        "multiple": 32
+      }
+    ],
+    "tags": [
+      "Фотореализм",
+      "Правка",
+      "Несколько фото"
+    ],
+    "focus": "Детальные сцены и редактирование по инструкциям.",
+    "strength": "Полезна для фактур, предметов и объединения нескольких фото.",
+    "limitation": "Первый кадр задаёт основу. При нескольких фото нужно указывать роли. Негативного поля нет."
+  },
+  {
+    "id": "moss",
+    "name": "MOSS Image SFT",
+    "logo": null,
+    "officialPage": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "moss.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 36,
+        "sizeNodes": [
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": "text",
+        "caption": "plain",
+        "purpose": "Описать макет по областям, указать текст и исключить лишние элементы.",
+        "multiple": 16
+      },
+      {
+        "id": "edit",
+        "name": "Правка",
+        "template": "moss.edit.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 30,
+        "sizeNodes": [],
+        "geometry": "reference",
+        "negative": "text",
+        "caption": "plain",
+        "purpose": "Изменить объект или одежду по инструкции с сохранением пропорций фото. Используется MOSS Edit LoRA.",
+        "multiple": 16,
+        "referenceNode": "29",
+        "directInput": "image",
+        "maxReferences": 1
+      },
+      {
+        "id": "mask",
+        "name": "По маске",
+        "template": "moss.mask.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 30,
+        "sizeNodes": [],
+        "geometry": "reference",
+        "negative": "text",
+        "caption": "plain",
+        "purpose": "Выделите прямоугольники и опишите правку. Граф возвращает изменённые области поверх исходника. Возможны швы на границах.",
+        "multiple": 16,
+        "referenceNode": "29",
+        "directInput": "image",
+        "maxReferences": 1,
+        "annotation": "mask"
+      },
+      {
+        "id": "layout",
+        "name": "Макет",
+        "template": "moss.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 36,
+        "sizeNodes": [
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": "text",
+        "caption": "layout",
+        "purpose": "Нарисуйте рамки на чистом холсте. Впишите в каждую описание предмета или текст в кавычках.",
+        "multiple": 16,
+        "annotation": "layout"
+      }
+    ],
+    "tags": [
+      "Надписи",
+      "Дизайн",
+      "Композиция"
+    ],
+    "focus": "Макеты, пространственная компоновка и текст внутри сцены.",
+    "strength": "Можно подробно описать расположение объектов, заголовков и подписей.",
+    "limitation": "Один исходник в режиме правки. Проверьте написание мелких слов."
+  },
+  {
+    "id": "z-image",
+    "name": "Z-Image Turbo",
+    "logo": null,
+    "officialPage": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+    "mediaType": "image/png",
+    "scenarios": [
+      {
+        "id": "generate",
+        "name": "По тексту",
+        "template": "z-image.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 10,
+        "sizeNodes": [
+          "16"
+        ],
+        "geometry": "canvas",
+        "negative": null,
+        "caption": "plain",
+        "purpose": "Описать объект, освещение и ракурс, указать короткие надписи в кавычках.",
+        "multiple": 16
+      }
+    ],
+    "tags": [
+      "Фотореализм",
+      "Быстрые эскизы",
+      "Надписи"
+    ],
+    "focus": "Быстрая генерация реалистичных сцен и текста.",
+    "strength": "Особенно полезна для фотографии и сочетания английских и китайских надписей.",
+    "limitation": "Кириллицу проверяйте отдельно. Turbo на сайте работает без правки по фото и негативного поля."
+  },
+  {
+    "id": "ace-turbo",
+    "name": "ACE-Step XL TURBO",
+    "mediaType": "audio/flac",
+    "officialPage": "https://github.com/ace-step/ACE-Step-1.5",
+    "tags": [
+      "Музыка",
+      "Звук"
+    ],
+    "focus": "Создание музыкального фрагмента в FLAC.",
+    "strength": "Жанр, инструменты и настроение задаются описанием.",
+    "limitation": "30 секунд. Вокал и произношение зависят от текста и языка.",
+    "scenarios": [
+      {
+        "id": "music",
+        "name": "Музыка",
+        "template": "ace-turbo.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 8,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "tags",
+        "purpose": "Опишите жанр и инструменты, например instrumental jazz, piano, brushes."
+      },
+      {
+        "id": "song",
+        "name": "Песня",
+        "template": "ace-turbo.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 8,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "tags",
+        "purpose": "Опишите аранжировку в промпте, слова введите отдельно по куплетам.",
+        "lyricsField": "lyrics"
+      }
+    ]
+  },
+  {
+    "id": "ace-sft",
+    "name": "ACE-Step XL SFT",
+    "mediaType": "audio/flac",
+    "officialPage": "https://github.com/ace-step/ACE-Step-1.5",
+    "tags": [
+      "Музыка",
+      "Звук"
+    ],
+    "focus": "Создание музыкального фрагмента в FLAC.",
+    "strength": "Жанр, инструменты и настроение задаются описанием.",
+    "limitation": "30 секунд. Вокал и произношение зависят от текста и языка.",
+    "scenarios": [
+      {
+        "id": "music",
+        "name": "Музыка",
+        "template": "ace-sft.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 50,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "tags",
+        "purpose": "Опишите жанр и инструменты, например instrumental jazz, piano, brushes."
+      },
+      {
+        "id": "song",
+        "name": "Песня",
+        "template": "ace-sft.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 50,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "tags",
+        "purpose": "Опишите аранжировку в промпте, слова введите отдельно по куплетам.",
+        "lyricsField": "lyrics"
+      }
+    ]
+  },
+  {
+    "id": "h3-video",
+    "name": "MiniMax H3 Video",
+    "mediaType": "video/mp4",
+    "officialPage": "https://huggingface.co/MiniMaxAI",
+    "tags": [
+      "Видео",
+      "Анимация"
+    ],
+    "focus": "Оживление одного кадра по описанию движения.",
+    "strength": "Начальный кадр задаёт сцену.",
+    "limitation": "Вертикальный кадр 384 × 640, около 5 секунд. Края исходника могут обрезаться.",
+    "scenarios": [
+      {
+        "id": "animate",
+        "name": "Оживить фото",
+        "template": "h3-video.api.json",
+        "version": 1,
+        "stepsNode": "14",
+        "steps": 4,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "10",
+        "promptField": "prompt",
+        "referenceNode": "9",
+        "directInput": "image",
+        "maxReferences": 1,
+        "outputNode": "20",
+        "purpose": "Добавьте одно фото и опишите движение камеры или объекта."
+      }
+    ]
+  },
+  {
+    "id": "sa-sfx",
+    "name": "Stable Audio 3 Small SFX",
+    "mediaType": "audio/flac",
+    "officialPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+    "tags": [
+      "Звук",
+      "Эффекты"
+    ],
+    "focus": "Опишите источник звука, окружение и динамику.",
+    "strength": "Шумы, атмосфера и отдельные звуковые события.",
+    "limitation": "10 секунд, без автоматического расширения промпта.",
+    "scenarios": [
+      {
+        "id": "sfx",
+        "name": "Эффекты",
+        "template": "sa-sfx.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 8,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "text",
+        "purpose": "Опишите источник звука, окружение и динамику.",
+        "lyricsField": null
+      }
+    ]
+  },
+  {
+    "id": "sa-medium",
+    "name": "Stable Audio 3 Medium",
+    "mediaType": "audio/flac",
+    "officialPage": "https://huggingface.co/Comfy-Org/stable-audio-3",
+    "tags": [
+      "Звук",
+      "Эффекты"
+    ],
+    "focus": "Опишите источник звука, окружение и динамику.",
+    "strength": "Шумы, атмосфера и отдельные звуковые события.",
+    "limitation": "10 секунд, без автоматического расширения промпта.",
+    "scenarios": [
+      {
+        "id": "sfx",
+        "name": "Эффекты",
+        "template": "sa-medium.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 8,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "text",
+        "purpose": "Опишите источник звука, окружение и динамику.",
+        "lyricsField": null
+      }
+    ]
+  },
+  {
+    "id": "minimax-music",
+    "name": "MiniMax Music 3",
+    "mediaType": "audio/flac",
+    "officialPage": "https://huggingface.co/MiniMaxAI/MiniMax-Music3",
+    "tags": [
+      "Звук",
+      "Музыка"
+    ],
+    "focus": "Опишите стиль и инструменты, добавьте слова песни.",
+    "strength": "Генерация вокала вместе с аккомпанементом.",
+    "limitation": "Длительность до 30 секунд. Проверяйте артикуляцию вокала.",
+    "scenarios": [
+      {
+        "id": "song",
+        "name": "Песня",
+        "template": "minimax-music.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 30,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "caption",
+        "purpose": "Опишите стиль и инструменты, добавьте слова песни.",
+        "lyricsField": "lyrics"
+      }
+    ]
+  },
+  {
+    "id": "yue2",
+    "name": "YuE2 3B",
+    "mediaType": "audio/flac",
+    "officialPage": "https://huggingface.co/m-a-p/YuE2-3B",
+    "tags": [
+      "Звук",
+      "Музыка"
+    ],
+    "focus": "Опишите стиль и инструменты, добавьте слова песни.",
+    "strength": "Генерация вокала вместе с аккомпанементом.",
+    "limitation": "Длительность до 30 секунд. Веса CC BY-NC 4.0.",
+    "scenarios": [
+      {
+        "id": "song",
+        "name": "Песня",
+        "template": "yue2.api.json",
+        "version": 1,
+        "stepsNode": "7",
+        "steps": 32,
+        "sizeNodes": [],
+        "geometry": "fixed",
+        "caption": "plain",
+        "promptNode": "4",
+        "promptField": "style",
+        "purpose": "Опишите стиль и инструменты, добавьте слова песни.",
+        "lyricsField": "lyrics"
+      }
+    ]
+  }
+]

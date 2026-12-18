@@ -1,0 +1,195 @@
+@namespace RibbonKit.Rendering
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using RibbonKit.Editing
+@using RibbonKit.Model
+
+<header class="@RootClass" @ref="root" aria-label="@Text.Ribbon" data-rk-root="@instanceId"
+        data-rk-editing="@(Editing ? "true" : null)" data-rk-external-scope="@ExternalDragScope">
+    @if (Renderer is not null)
+    {
+        @Renderer(new(View, ActiveTab?.Id, Editing, Collapsed, Orientation, SelectTab, Invoke, Edited, Dropped))
+    }
+    else
+    {
+        <div class="rk-leading" data-rk-target="@(CanEdit(RibbonDocument.LeadingId, RibbonEditRules.AddChildren) ? RibbonDocument.LeadingId : null)">
+            @foreach (var placement in View.Leading)
+            {
+                @Item(placement, RibbonDocument.LeadingId)
+            }
+        </div>
+        <div class="rk-caption">
+            <nav class="rk-tabs" role="tablist" aria-label="@Text.Tabs" aria-orientation="@(Orientation == RibbonOrientation.Top ? "horizontal" : "vertical")">
+                @foreach (var tab in View.Tabs)
+                {
+                    var selected = tab.Id == ActiveTab?.Id;
+                    <button @key="tab.Id" class="@(View.TransientIds.Contains(tab.Id) ? "rk-tab rk-context-tab" : "rk-tab")" type="button" role="tab" id="@TabDomId(tab.Id)"
+                            data-rk-tab="@tab.Id" data-rk-node="@tab.Id" data-rk-parent="@RibbonDocument.RootId" data-rk-kind="tab"
+                            data-rk-tab-group="@tab.Groups.FirstOrDefault(group => CanEdit(group.Id, RibbonEditRules.AddChildren))?.Id"
+                            data-rk-tab-add="@Bool(CanEdit(tab.Id, RibbonEditRules.AddChildren))"
+                            aria-controls="@(selected && ShowPanel ? PanelDomId : null)" aria-selected="@Bool(selected)"
+                            tabindex="@(selected ? 0 : -1)" draggable="@Bool(CanEdit(tab.Id, RibbonEditRules.Move))"
+                            @onclick="() => SelectTab(tab.Id)" @oncontextmenu="() => OpenMenu(tab.Id)"
+                            @oncontextmenu:preventDefault="@CanOpenMenu(tab.Id)">@tab.Title</button>
+                }
+            </nav>
+            @if (CanEdit(RibbonDocument.RootId, RibbonEditRules.AddChildren))
+            {
+                <button class="rk-icon-button" type="button" data-tooltip="@Text.AddTab" aria-label="@Text.AddTab" @onclick="CreateTab">+</button>
+            }
+            <div class="rk-trailing" data-rk-target="@(CanEdit(RibbonDocument.TrailingId, RibbonEditRules.AddChildren) ? RibbonDocument.TrailingId : null)">
+                @foreach (var placement in View.Trailing)
+                {
+                    @Item(placement, RibbonDocument.TrailingId)
+                }
+                <details class="rk-error" style="@(string.IsNullOrWhiteSpace(Error) ? "visibility:hidden" : null)"><summary aria-label="@Text.OperationDetails" data-tooltip="@Text.OperationDetails">ⓘ</summary><div>@Error</div></details>
+            </div>
+        </div>
+        @if (ShowPanel && ActiveTab is { } active)
+        {
+            <div class="rk-panel" id="@PanelDomId" role="tabpanel" aria-labelledby="@TabDomId(active.Id)">
+                @foreach (var group in active.Groups)
+                {
+                    <section @key="group.Id" class="rk-group" aria-label="@group.Title" data-rk-node="@group.Id" data-rk-parent="@active.Id" data-rk-kind="group"
+                             data-rk-target="@(CanEdit(group.Id, RibbonEditRules.AddChildren) ? group.Id : null)">
+                        <div class="rk-group-items">
+                            @foreach (var placement in group.Items)
+                            {
+                                @Item(placement, group.Id)
+                            }
+                        </div>
+                        @if (CanOpenMenu(group.Id))
+                        {
+                            <button class="rk-group-label" type="button" draggable="@Bool(CanEdit(group.Id, RibbonEditRules.Move))" data-rk-drag="@group.Id"
+                                    @onclick="() => OpenMenu(group.Id)" @oncontextmenu="() => OpenMenu(group.Id)" @oncontextmenu:preventDefault>@group.Title</button>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(group.Title))
+                        {
+                            <span class="rk-group-label">@group.Title</span>
+                        }
+                    </section>
+                }
+                @if (CanEdit(active.Id, RibbonEditRules.AddChildren))
+                {
+                    <button class="rk-icon-button rk-add-group" type="button" aria-label="@Text.AddGroup" data-tooltip="@Text.AddGroup" @onclick="() => CreateGroup(active.Id)">+</button>
+                }
+            </div>
+        }
+        @if (Editing && menuId is { } id)
+        {
+            <dialog class="rk-menu" @ref="menu" aria-label="@Text.EditPlacement" @onclose="CloseMenu">
+                @if (CanEdit(id, RibbonEditRules.Rename))
+                {
+                    <label>@Text.Label <input value="@Label(id)" maxlength="120" @onchange="args => ChangeLabel(id, args.Value?.ToString())" /></label>
+                }
+                @if (FindPlacement(id) is { } item && CanEdit(id, RibbonEditRules.ChangePresentation))
+                {
+                    <div class="rk-menu-row" role="group" aria-label="@Text.Size">
+                        @foreach (var size in Enum.GetValues<RibbonSize>())
+                        {
+                            <button type="button" aria-pressed="@Bool(item.Size == size)" @onclick="() => Apply(new SetSize(id, size))">@SizeLabel(size)</button>
+                        }
+                    </div>
+                }
+                @if (CanEdit(id, RibbonEditRules.ChangePresentation))
+                {
+                    <button type="button" @onclick="() => Apply(new SetPinned(id, !IsPinned(id)))">@(IsPinned(id) ? Text.Unpin : Text.Pin)</button>
+                }
+                @if (CanEdit(id, RibbonEditRules.Move))
+                {
+                    <div class="rk-menu-row">
+                        <button type="button" disabled="@(!CanShift(id, -1))" @onclick="() => Shift(id, -1)">@Text.Earlier</button>
+                        <button type="button" disabled="@(!CanShift(id, 1))" @onclick="() => Shift(id, 1)">@Text.Later</button>
+                    </div>
+                }
+                @if (FindPlacement(id) is { } placement && (CanEdit(id, RibbonEditRules.Move) || CanEdit(id, RibbonEditRules.Copy)))
+                {
+                    <div class="rk-menu-targets" aria-label="@Text.Destination">
+                        @foreach (var destination in Destinations())
+                        {
+                            <div class="rk-menu-row">
+                                <span>@destination.Tab / @destination.Group.Title</span>
+                                @if (CanEdit(id, RibbonEditRules.Move))
+                                {
+                                    <button type="button" @onclick="() => Apply(new Move(id, destination.Group.Id))">@Text.Move</button>
+                                }
+                                @if (CanEdit(id, RibbonEditRules.Copy) && View.Actions.TryGetValue(placement.ActionKey, out var action) && action.CanPlace)
+                                {
+                                    <button type="button" @onclick="() => Apply(new Copy(id, NewId(), destination.Group.Id))">@Text.Copy</button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                <div class="rk-menu-row">
+                    @if (CanEdit(id, RibbonEditRules.Remove))
+                    {
+                        <button type="button" @onclick="() => Apply(new Remove(id))">@Text.Remove</button>
+                    }
+                    <button type="button" @onclick="CloseMenu">@Text.Close</button>
+                </div>
+            </dialog>
+        }
+    }
+</header>
+
+@code {
+    private RenderFragment Item(RibbonPlacement placement, string? parentId = null) => @<text>
+        @if (View.Actions.TryGetValue(placement.ActionKey, out var action) && action.Visible)
+        {
+            var title = placement.TitleOverride ?? action.Title;
+            var tooltip = action.Tooltip ?? title;
+            var edit = CanOpenMenu(placement.Id) && !action.AllowInEdit;
+            var enabled = action.Enabled && !action.Busy && (!Editing || action.AllowInEdit);
+            var iconKey = placement.IconOverride ?? action.IconKey;
+            var externalContent = enabled && !edit ? ContentTemplate?.Invoke(action) : null;
+            <div @key="placement.Id" class="@ItemClass(placement, edit)" data-rk-node="@placement.Id" data-rk-parent="@parentId" data-rk-kind="item"
+                 draggable="@Bool(parentId is not null && CanEdit(placement.Id, RibbonEditRules.Move) && !placement.UserPinned)"
+                 @oncontextmenu="() => OpenMenu(placement.Id)" @oncontextmenu:preventDefault="@edit">
+                @if (externalContent is not null)
+                {
+                    @externalContent
+                }
+                else if (action.Kind == RibbonControlKind.Status && !edit)
+                {
+                    <span class="rk-action rk-status" data-tooltip="@tooltip">@ItemContent(action, iconKey, title)</span>
+                }
+                else if ((action.Kind is RibbonControlKind.TextInput or RibbonControlKind.NumberInput) && !edit)
+                {
+                    <label class="rk-field" data-tooltip="@tooltip"><span>@title</span>
+                        <input aria-label="@title" type="@(action.Kind == RibbonControlKind.NumberInput ? "number" : "text")"
+                               value="@action.Value" disabled="@(!enabled)" @onchange="args => Invoke(new(placement.ActionKey, placement.Id, args.Value?.ToString()))" />
+                    </label>
+                }
+                else if (enabled && !Editing && action.Navigation is { } target && target.IsSafe())
+                {
+                    <a class="rk-action" href="@target.Href" aria-current="@(action.Checked ? "page" : null)" target="@(target.NewTab ? "_blank" : null)"
+                       rel="@(target.NewTab ? "noopener noreferrer" : null)" data-tooltip="@tooltip" aria-label="@title">
+                        @ItemContent(action, iconKey, title)
+                    </a>
+                }
+                else
+                {
+                    <button class="rk-action" type="button" disabled="@(!enabled && !edit)" aria-label="@title" data-tooltip="@tooltip"
+                            aria-pressed="@(action.Kind == RibbonControlKind.Toggle || action.Checked ? Bool(action.Checked) : null)"
+                            aria-busy="@(action.Busy ? "true" : null)"
+                            @onclick="() => edit ? OpenMenu(placement.Id) : Invoke(new(placement.ActionKey, placement.Id))">
+                        @ItemContent(action, iconKey, title)
+                    </button>
+                }
+            </div>
+        }
+    </text>;
+
+    private RenderFragment ItemContent(ActionDescription action, string? iconKey, string title) => @<text>
+        @if (IconTemplate is not null)
+        {
+            @IconTemplate(action with { IconKey = iconKey })
+        }
+        else if (IconStyle(iconKey) is { } iconStyle)
+        {
+            <span class="rk-icon" aria-hidden="true" style="@iconStyle"></span>
+        }
+        <span class="rk-label">@title</span>
+    </text>;
+}

@@ -1,0 +1,170 @@
+.comfy-ribbon {
+    display: grid;
+    flex: none;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    min-width: 0;
+}
+.ribbon-tools {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-inline: 4px;
+    white-space: nowrap;
+    color: var(--lu-text);
+    z-index: 1;
+}
+.ribbon-tools .shell-stats { flex: none; max-width: 19vw; padding-right: 10px; border-right: 1px solid var(--lu-border); }
+.ribbon-tools .top-user-profile { max-width: 16vw; }
+.ribbon-tools > button {
+    padding: 0 3px;
+    height: 26px;
+    font-size: 12px;
+    background: transparent;
+    color: inherit;
+    border: 0;
+}
+.ribbon-tools > button:hover { color: var(--lu-primary); }
+@media (max-width: 1180px) {
+    .ribbon-tools .shell-stats { display: none; }
+}
+@media (max-width: 930px) {
+    .ribbon-tools .top-user-fullname { display: none; }
+    .ribbon-tools { gap: 0; padding-inline: 1px; }
+}
+.lu-shell .rk-ribbon {
+    --rk-font: "Segoe UI", system-ui, sans-serif;
+    --rk-header: var(--lu-surface-alt);
+    --rk-surface: var(--lu-surface);
+    --rk-text: var(--lu-text);
+    --rk-muted: var(--lu-text-muted);
+    --rk-accent: color-mix(in srgb, var(--lu-primary) 52%, var(--lu-text));
+    --rk-border: var(--lu-border);
+    --rk-row: calc(16px + var(--cell-y));
+    --rk-panel-size: calc(3 * var(--rk-row) + 32px);
+    --rk-radius: var(--lm-radius, 4px);
+    --caption: 32px;
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-areas: "leading caption tools" "leading panel panel";
+}
+.lu-shell .rk-top.rk-ribbon:not(.rk-collapsed):has(> .rk-caption) {
+    grid-template-rows: var(--caption) var(--rk-panel-size);
+}
+.lu-shell .rk-collapsed { grid-template-rows: 36px; grid-template-areas: "leading caption tools"; }
+.lu-shell .rk-leading { padding: 3px; border: 0; background: var(--lu-bg-canvas); }
+.lu-shell .rk-leading .rk-item { width: calc(var(--caption) + var(--rk-panel-size) - 6px); }
+.lu-shell .rk-leading .rk-action { font-weight: 600; font-size: 15px; }
+.lu-shell .rk-leading .ti { font-size: 36px; line-height: 1; }
+.lu-shell .rk-collapsed .rk-leading .ti { font-size: 20px; }
+.lu-shell .rk-leading img { width: 58px; height: 58px; max-width: none; }
+.lu-shell .rk-collapsed .rk-leading .rk-item { width: 98px; }
+.lu-shell .rk-collapsed .rk-leading .rk-action { flex-direction: row; font-size: 13px; }
+.lu-shell .rk-collapsed img { width: 24px; height: 24px; }
+.lu-shell .rk-error { display: none; }
+.lu-shell .rk-tab { font-weight: 600; }
+.lu-shell .rk-tab:hover { background: var(--rk-body); }
+.lu-shell .rk-tabs, .lu-shell .rk-panel { scrollbar-width: thin; overflow-y: hidden; }
+@media (pointer: coarse) {
+    .lu-shell .rk-tabs, .lu-shell .rk-panel { scrollbar-width: none; }
+}
+@media (max-width: 930px) {
+    .lu-shell .rk-tabs { scrollbar-width: none; }
+}
+.lu-shell .rk-group .rk-size-3 .rk-action { width: 94px; padding: 1px 2px; line-height: 14px; gap: 3px; }
+.lu-shell .rk-group .rk-size-3 .ti { font-size: 27px; line-height: 1; }
+.lu-shell .rk-group[data-rk-node="models"] .rk-label { flex-shrink: 0; }
+.lu-shell .command-icon { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.lu-shell .rk-group :is(.ti, .command-icon, .panel-scheme-sample) { color: var(--ink, var(--rk-active)); }
+.lu-shell .rk-group { --ink: color-mix(in srgb, #1577bd 68%, var(--rk-text)); }
+.lu-shell .rk-group:nth-child(2) { --ink: color-mix(in srgb, #099578 70%, var(--rk-text)); }
+.lu-shell .rk-group:nth-child(3) { --ink: color-mix(in srgb, #a074c5 68%, var(--rk-text)); }
+.lu-shell .rk-group .rk-size-1 .ti { font-size: 16px; }
+.lu-shell .rk-action:is([aria-current=page], [aria-pressed=true]) {
+    background: color-mix(in srgb, var(--lu-primary) 15%, var(--rk-body));
+    color: var(--rk-fg);
+    border-color: var(--lu-primary);
+}
+
+@media (max-width: 760px) {
+
+    .lu-shell .rk-leading .rk-item { min-width: 0; }
+    .lu-shell .rk-caption { padding-inline: 1px; gap: 0; }
+    .lu-shell .rk-tab { padding-inline: 6px; }
+    .lu-shell .rk-tab[aria-selected=true] { padding-inline: 4px; }
+}
+/* Two columns per palette family. The dividers span all three rows. */
+.lu-shell .rk-group[data-rk-node="colors"] .rk-group-items {
+    grid-template-columns: max-content max-content 1px max-content max-content 1px max-content max-content;
+    grid-template-areas:
+        "light control line1 dark    terminal  line2 spring autumn"
+        "cream office   line1 emerald blueprint line2 summer winter"
+        "paper .        line1 cosmos  .         line2 .      .";
+    column-gap: 5px;
+}
+.rk-group[data-rk-node="colors"] .rk-group-items::before,
+.rk-group[data-rk-node="colors"] .rk-group-items::after {
+    content: "";
+    background: var(--lu-border);
+    grid-area: line1;
+}
+.rk-group[data-rk-node="colors"] .rk-group-items::after { grid-area: line2; }
+[data-rk-node="theme.light"] { grid-area: light; }
+[data-rk-node="theme.cream"] { grid-area: cream; }
+[data-rk-node="theme.paper"] { grid-area: paper; }
+[data-rk-node="theme.control"] { grid-area: control; }
+[data-rk-node="theme.office"] { grid-area: office; }
+[data-rk-node="theme.dark"] { grid-area: dark; }
+[data-rk-node="theme.emerald"] { grid-area: emerald; }
+[data-rk-node="theme.cosmos"] { grid-area: cosmos; }
+[data-rk-node="theme.terminal"] { grid-area: terminal; }
+[data-rk-node="theme.blueprint"] { grid-area: blueprint; }
+[data-rk-node="theme.spring"] { grid-area: spring; }
+[data-rk-node="theme.summer"] { grid-area: summer; }
+[data-rk-node="theme.autumn"] { grid-area: autumn; }
+[data-rk-node="theme.winter"] { grid-area: winter; }
+.lu-shell .rk-group[data-rk-node="colors"] .ti { color: inherit; }
+.theme-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: currentColor;
+    mask: center / contain no-repeat;
+}
+.lu-shell .rk-group[data-rk-node="colors"] .rk-action[aria-pressed=true] {
+    color: var(--lu-primary);
+    background: var(--lu-surface-alt);
+}
+.lu-shell .rk-tab[aria-selected=true] {
+    border: 2px solid var(--rk-active);
+    border-radius: var(--rk-corner);
+    padding-inline: 7px;
+    margin-block: 3px;
+}
+.lu-shell .rk-panel { gap: 5px; background: var(--lu-bg-canvas); padding: 3px 4px; }
+.lu-shell .rk-group {
+    border: 1px solid var(--lu-border);
+    border-radius: var(--rk-corner);
+    background: var(--lu-surface);
+    padding: 1px 6px;
+}
+
+.lu-shell .rk-leading .rk-item { border-radius: var(--rk-corner); background: var(--lu-surface); }
+.lu-shell .rk-leading .rk-action { border-color: var(--lu-border); }
+.lu-shell .rk-leading .rk-action[aria-current=page] { background: var(--lu-surface); color: var(--rk-active); }
+.lu-shell :is(h1,h2) { font-family: var(--lm-title-font, inherit); }
+
+.lu-shell[data-panel-scheme] .rk-panel { gap: var(--panel-gap, 0px); }
+.lu-shell[data-panel-scheme] :is(.rk-group, .rk-leading .rk-item, .rk-leading .rk-action) {
+    border-radius: var(--panel-radius, 0);
+}
+.lu-shell[data-panel-scheme] :is(.rk-group, .rk-leading .rk-item) {
+    box-shadow: var(--panel-shadow, none);
+}
+.lu-shell[data-panel-scheme="compact"] .rk-group + .rk-group { border-left: 0; }
+.lu-shell .rk-action { user-select: none; }

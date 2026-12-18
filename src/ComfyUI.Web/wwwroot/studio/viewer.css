@@ -1,0 +1,54 @@
+#result-dialog {
+    --edge:clamp(10px,1.1vmin,18px);
+    position:fixed;inset:0;margin:auto;box-sizing:border-box;
+    width:calc(100vw - 2 * var(--edge));height:calc(100dvh - 2 * var(--edge));
+    max-width:none;max-height:none;padding:var(--space);overflow:hidden;
+    background:var(--lu-surface);color:var(--lu-text);border:1px solid var(--lu-border);
+    border-radius:var(--panel-radius,4px);box-shadow:0 6px 30px #0006;
+}
+#result-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--space)}
+#result-dialog::backdrop {background:#000a}
+.viewer-tools,.viewer-tools>div,.viewer-tools label {display:flex;align-items:center;gap:var(--space);white-space:nowrap}
+.viewer-tools {flex-wrap:wrap;padding-bottom:var(--space);border-bottom:1px solid var(--lu-border)}
+.viewer-tools>div {gap:var(--cell-y);border-right:1px solid var(--lu-border);padding-right:var(--space)}
+.viewer-tools output {min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+.viewer-tools button {padding:var(--cell-y) var(--space)}
+.viewer-tools button:has(i):not(#view-close) {background:none;border:0;color:var(--lu-primary)}
+.viewer-tools button:enabled:hover {background:var(--lu-primary-light)}
+.viewer-tools label:has(:disabled) {opacity:.55}
+.viewer-tools input {margin:0;accent-color:var(--lu-primary)}
+.viewer-tools #save-full {margin-left:auto}
+#view-close {color:var(--lu-text);font-weight:600}
+#result-dialog .studio-result {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;min-width:0;gap:var(--space)}
+#result-dialog .studio-result:has(figure[hidden]) {grid-template-columns:minmax(0,1fr)}
+#result-dialog figure {display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--row-space);min-width:0;min-height:0;margin:0}
+#result-dialog figcaption {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#result-dialog .media-host {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;overflow:hidden;touch-action:none;user-select:none;background:var(--lu-bg-canvas);cursor:zoom-in}
+#result-dialog .media-host img {display:block;max-width:none;max-height:none;object-fit:contain;pointer-events:none}
+#result-dialog .media-host.movable {cursor:grab}
+#result-dialog .media-host.movable:active {cursor:grabbing}
+@media(max-width:700px){
+    #result-dialog .studio-result:not(:has(figure[hidden])) {grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+    .viewer-tools {gap:var(--cell-y)}
+}
+
+.viewer-body {display:grid;grid-template-columns:min(var(--strip),36vw) 9px minmax(0,1fr);min-height:0;min-width:0}
+.viewer-body:has(#view-strip[hidden]) {grid-template-columns:minmax(0,1fr)}
+#view-strip {min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#view-strip button {display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:var(--cell-y);padding:var(--cell-y);border:1px solid transparent;border-bottom-color:var(--lu-border);background:none;color:inherit}
+#view-strip button:hover {background:var(--lu-row-hover)}
+#view-strip button[aria-pressed=true],.viewer-tools #view-list[aria-pressed=true] {border-color:var(--lu-primary);background:var(--lu-primary-light)}
+#view-strip span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:.92em}
+#view-strip img {width:100%;height:min(var(--strip),28vh);object-fit:contain}
+#view-divider {cursor:col-resize;touch-action:none;background:linear-gradient(var(--lu-border),var(--lu-border)) center / 1px 100% no-repeat}
+#view-divider:hover,#view-divider:focus-visible {background-color:var(--lu-primary-light)}
+
+.versions #generation-history>div {grid-template-columns:minmax(0,1fr) 28px 28px;min-width:570px}
+.versions #generation-history>div:has(.history-preview) {min-width:calc(570px + var(--history-size))}
+.versions #generation-history button.delete-attempt {grid-column:3;grid-template-columns:1fr;place-items:center;color:var(--lu-text-muted);padding:0}
+.versions #generation-history button.delete-attempt:hover {color:var(--lu-danger)}
+#delete-attempt {max-width:min(430px,94vw);padding:12px;border:1px solid var(--lu-border);background:var(--lu-surface);color:var(--lu-text)}
+#delete-attempt::backdrop {background:#0008}
+#delete-attempt p {margin:var(--space) 0}
+#delete-attempt form {display:flex;justify-content:end;gap:var(--space)}
+#delete-attempt output,#delete-confirm {color:var(--lu-danger)}

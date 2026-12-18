@@ -1,0 +1,189 @@
+@page "/generate"
+@page "/settings/portfolio"
+@inject NavigationManager Navigation
+@inject IConfiguration Settings
+<PageTitle>Генерация — ComfyUI</PageTitle>
+<div class="studio" data-studio @key="IsPortfolio">
+    <aside class="panel studio-panel chains">
+        <header class="chains-heading">
+            <h2>@(IsPortfolio ? "Портфолио" : "Мои цепочки")</h2>
+            <button type="button" id="new-chain" aria-label="Новая цепочка" data-tooltip="Начать новую цепочку с выбранной моделью">
+                <i class="ti ti-plus" aria-hidden="true"></i> Новая<span> цепочка</span>
+            </button>
+        </header>
+        <input id="chain-search" type="search" placeholder="Поиск по промптам и моделям" aria-label="Поиск по моей истории" />
+        <nav id="chains" aria-label="Мои цепочки"></nav>
+    </aside>
+    <section class="panel studio-panel composer" aria-labelledby="create-title">
+        <dialog id="diagnostics">
+            <form method="dialog"><strong>Файлы сценариев, узлы и веса</strong><button>Закрыть</button></form>
+            <table><thead><tr><th>Модель</th><th>Сценарий</th><th>Шаблон</th><th>Проверка</th></tr></thead><tbody></tbody></table>
+        </dialog>
+
+        <dialog id="model-picker" aria-labelledby="picker-title">
+            <form method="dialog"><strong id="picker-title">Выбор модели</strong><button>Закрыть</button></form>
+            <div id="model-tags" aria-label="По назначению">
+                <button type="button" data-tag="" aria-pressed="true">Все</button>
+                @foreach (var tag in ImageCatalog.Models.SelectMany(m => m.Tags ?? []).Distinct().Order())
+                {
+                    <button type="button" data-tag="@tag" aria-pressed="false">@tag</button>
+                }
+            </div>
+            <div class="model-grid">
+                @foreach (var entry in ImageCatalog.Models)
+                {
+                    <button type="button" data-model="@entry.Id" data-tooltip="@entry.Focus">
+                        @if (Settings[$"Gallery:Attempts:{entry.Id}"] is { } example)
+                        {
+                            <img src="@($"/api/examples/{entry.Id}?v={example}")" alt="" />
+                        }
+                        else
+                        {
+                            <span>@(entry.MediaType.StartsWith("audio")?"Музыка · FLAC":entry.MediaType.StartsWith("video")?"Видео · MP4":"Нет примера")</span>
+                        }
+                        <strong>@entry.Name</strong>
+                        <small>@string.Join(" · ", entry.Tags ?? [])</small>
+                    </button>
+                }
+            </div>
+        </dialog>
+        <form id="generation-form" data-portfolio="@(IsPortfolio ? "true" : "false")">
+            <input name="parentId" type="hidden" />
+            <header class="generation-choice">
+                <h1 id="create-title">Генерация</h1>
+                <div class="model-field"><label for="model-open">Модель</label>
+                <button id="model-open" type="button" aria-haspopup="dialog" aria-controls="model-picker">
+                    <span></span><i class="ti ti-chevron-down" aria-hidden="true"></i>
+                </button>
+                <select name="model" hidden>
+                    @foreach (var model in ImageCatalog.Definitions)
+                    {
+                        <option value="@model.Id" disabled="@(!model.Enabled)" selected="@(model.Enabled && Model == model.Id)" data-media="@model.MediaType" data-scenarios="@System.Text.Json.JsonSerializer.Serialize(model.Scenarios, System.Text.Json.JsonSerializerOptions.Web)">@model.Name</option>
+                    }
+                </select>
+            </div>
+            <a id="guide-open" href="/guide"><i class="ti ti-book"></i> Мини-гид</a>
+                <button type="button" id="inspect-models">Проверить модели</button>
+            </header>
+            <div class="composer-left">
+            <div class="mode-line">
+                <strong>Режим</strong>
+                <input type="hidden" name="scenario" />
+                <div id="mode-buttons" role="group" aria-label="Режим генерации"></div>
+            </div>
+            <div class="prompt-fields">
+            <label class="positive"><strong>Промпт</strong> <textarea name="prompt" rows="4" maxlength="12000" required></textarea></label>
+            <label id="lyrics-label" hidden>Текст песни
+                <textarea name="lyrics" rows="4" maxlength="6000" placeholder="[Verse]"></textarea>
+            </label>
+            <label id="negative-label" hidden>Негативный промпт
+                <textarea name="negativePrompt" disabled rows="2" maxlength="12000" placeholder="Что исключить из изображения"></textarea>
+            </label>
+            </div>
+            <div class="parameter-line">
+                <div id="geometry">
+                    <label>Пропорции <select id="aspect" data-tooltip="Ширина к высоте. Свободно — без привязки сторон.">
+                        <option value="free">Свободно</option>
+                        @foreach (var ratio in new[] {"1:1","1:2","2:1","2:3","3:2","4:5","5:4","9:16","16:9","3:4","4:3"})
+                        {
+                            <option value="@ratio">@ratio</option>
+                        }
+                    </select></label>
+                    <label>Ширина <input id="px-width" type="number" required /></label>
+                    <label>Высота <input id="px-height" type="number" required /></label>
+                </div>
+                <span id="fixed-output" hidden></span>
+                <span id="source-size" hidden>По первому фото · ≈1 Мп</span>
+                <label id="steps-label">Шаги <input type="number" min="1" max="100" id="steps" required /></label>
+            </div>
+            <div class="studio-actions">
+                <button type="submit">Запустить</button>
+            <div class="seed-controls">
+                <label><input id="fix-seed" type="checkbox" /> Зафиксировать seed</label>
+                <input name="seed" inputmode="numeric" autocomplete="off" pattern="[0-9]{1,20}" maxlength="20"
+                       aria-label="Seed" placeholder="Случайный" data-tooltip="Целое число от 0 до 18446744073709551615" />
+            </div>
+                <output id="generation-status" aria-live="polite"></output>
+            </div>
+            </div>
+            <section id="refs" aria-label="Референсы">
+                <div class="ref-head">
+                    <strong>Референсы <span id="ref-count"></span></strong>
+                    <output id="ref-note" aria-live="polite"></output>
+                    <button type="button" id="mark-ref" hidden>Разметить</button>
+                    <button type="button" id="ref-add"><i class="ti ti-plus" aria-hidden="true"></i> Добавить</button>
+                </div>
+                <input id="ref-picker" type="file" accept="image/png,image/jpeg" multiple hidden />
+                <div id="ref-tray">
+                    <button type="button" id="ref-drop">
+                        <i class="ti ti-folder-open" aria-hidden="true"></i>
+                        <strong>Перетащите изображения или выберите файлы</strong>
+                        <span>PNG, JPEG до 10 МБ каждый · Вставка Ctrl+V</span>
+                    </button>
+                    <div id="ref-list" hidden></div>
+                </div>
+            </section>
+        </form>
+    </section>
+    <section class="panel studio-panel thread" aria-labelledby="history-title">
+        <div class="result-pane">
+            <div class="result-tools">
+                <h2 id="history-title">Результат</h2>
+                <a id="save-result" hidden download><i class="ti ti-download" aria-hidden="true"></i> Скачать PNG</a>
+            </div>
+            <div id="show-result" hidden></div>
+            <output id="result-state">Выберите цепочку или запустите генерацию</output>
+        </div>
+        <div class="versions">
+            <div class="version-tools">
+                <h2>История цепочки</h2>
+                <span id="history-seed"></span>
+                <button id="repeat-seed" type="button" disabled data-tooltip="Повторить сохранённую попытку с теми же параметрами и seed">
+                    <i class="ti ti-repeat" aria-hidden="true"></i> Повторить
+                </button>
+            </div>
+            <div class="history-tools">
+                <label><input id="thumbs" type="checkbox" checked /> Предпросмотр</label>
+                <input id="thumb-size" type="range" min="40" max="176" step="8" value="64" aria-label="Размер миниатюр истории" />
+                <span id="selected-size"></span>
+            </div>
+            <div id="generation-history"></div>
+        </div>
+    </section>
+    <dialog id="markup" aria-label="Разметка первого изображения">
+        <div class="markup-tools"><strong>Обведите область</strong>
+            <button type="button" id="undo-region">Отменить рамку</button>
+            <button type="button" id="clear-regions">Очистить</button>
+            <button type="button" id="cancel-regions">Отмена</button>
+            <button type="button" id="apply-regions">Применить</button>
+        </div>
+        <canvas></canvas>
+        <div class="markup-input"><select aria-label="Номер рамки"></select><input maxlength="300" placeholder="Что изменить в выделенной области" aria-label="Указание для рамки" /></div>
+    </dialog>
+    <dialog id="ref-view" aria-labelledby="ref-caption">
+        <form method="dialog"><strong id="ref-caption"></strong><button autofocus>Закрыть</button></form>
+        <img alt="Референс" />
+    </dialog>
+    <dialog id="chain-action" aria-labelledby="chain-heading">
+        <form>
+            <h2 id="chain-heading"></h2>
+            <input aria-label="Название цепочки" maxlength="160" required />
+            <p></p>
+            <output role="alert"></output>
+            <footer><button type="button">Отмена</button><button type="submit"></button></footer>
+        </form>
+    </dialog>
+    <dialog id="delete-attempt" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Удалить попытку из истории?</h2>
+        <strong id="delete-summary"></strong>
+        <p>Результат, промпт и референсы этой попытки будут удалены с сайта. Остальные варианты цепочки и копии движка сохранятся.</p>
+        <output role="alert"></output>
+        <form method="dialog"><button autofocus>Отмена</button><button type="button" id="delete-confirm">Удалить</button></form>
+    </dialog>
+    <ResultViewer />
+</div>
+
+@code {
+    private bool IsPortfolio => new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/')=="/settings/portfolio";
+    [SupplyParameterFromQuery] public string? Model { get; set; }
+}

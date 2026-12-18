@@ -1,0 +1,14 @@
+@inject UiText L
+<NavLink href="@Item.Href" Match="@(Item.Exact ? NavLinkMatch.All : NavLinkMatch.Prefix)" data-tooltip="@L[Item.Label]">
+    <i class="ti ti-@Item.Icon" aria-hidden="true"></i><span>@L[Item.Label]</span>
+</NavLink>
+@if(Item.Children is { Count: > 0 })
+{
+    <div class="nav-children">
+        @foreach(var child in Item.Children) { <NavBranch @key="child.Href" Item="@child" /> }
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public NavItem Item { get; set; } = default!;
+    [CascadingParameter(Name="Language")] public string? Language { get; set; }
+}

@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Свернуть / развернуть меню" xml:space="preserve">
+    <value>Collapse / expand menu</value>
+  </data>
+  <data name="Окружение" xml:space="preserve">
+    <value>Environment</value>
+  </data>
+  <data name="Цветовая схема" xml:space="preserve">
+    <value>Color scheme</value>
+  </data>
+  <data name="Плотность" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="Кремовая" xml:space="preserve">
+    <value>Cream</value>
+  </data>
+  <data name="Тёмная" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Изумрудная" xml:space="preserve">
+    <value>Emerald</value>
+  </data>
+  <data name="Светлая" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Ультракомпактная" xml:space="preserve">
+    <value>Ultra-compact</value>
+  </data>
+  <data name="Компактная" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Обычная" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Разделы" xml:space="preserve">
+    <value>Sections</value>
+  </data>
+  <data name="Обзор" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Подключения" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="Настройки" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Объекты" xml:space="preserve">
+    <value>Objects</value>
+  </data>
+  <data name="Узел A" xml:space="preserve">
+    <value>Node A</value>
+  </data>
+  <data name="Узел B" xml:space="preserve">
+    <value>Node B</value>
+  </data>
+  <data name="Подсказки" xml:space="preserve"><value>Tooltips</value></data>
+  <data name="Показывать подсказки" xml:space="preserve"><value>Show tooltips</value></data>
+  <data name="Границы панелей" xml:space="preserve"><value>Panel framing</value></data>
+  <data name="Слитно" xml:space="preserve"><value>Joined</value></data>
+  <data name="Скруглённые" xml:space="preserve"><value>Rounded</value></data>
+  <data name="Прямые" xml:space="preserve"><value>Square</value></data>
+</root>

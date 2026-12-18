@@ -1,0 +1,282 @@
+/* ==========================================================================
+   LinguaUnlock Studio — Industrial Design System
+   Principle: Maximum Information Density & Zero Wasted Space.
+   CRITICAL: Keep readable, high-contrast, comfortable font sizes (no micro-fonts).
+   Density is achieved strictly through tight paddings, small margins, and minimal gaps.
+   Themes: Adapted from SPLA (Cream [favorite!], Dark, Emerald, Light).
+   ========================================================================== */
+
+/* ==========================================================================
+   THEME DEFINITIONS (from SPLA themes.css & Cream.axaml)
+   ========================================================================== */
+
+/* ── Cream (Light Warm - User Favorite & Default) ───────────────────────── */
+:root,
+.lu-shell[data-theme="cream"],
+[data-theme="cream"] {
+    --lu-bg-canvas: #fdfbf7;
+    --lu-surface: #f5f2eb;
+    --lu-surface-alt: #efeadd;
+    --lu-border: #ddd2b9;
+    --lu-border-light: #e8e2d2;
+    --lu-border-subtle: #f0ebe0;
+
+    --lu-text: #4a3b2c;
+    --lu-text-muted: #7c6b5b;
+    --lu-text-subtle: #a69886;
+
+    /* Full-width Topbar & Sidebar */
+    --lu-topbar-bg: #eae5d8;
+    --lu-topbar-text: #4a3b2c;
+    --lu-topbar-border: #ddd2b9;
+
+    --lu-sidebar-bg: #f5f2eb;
+    --lu-sidebar-text: #5c4a37;
+    --lu-sidebar-hover: #eae5d8;
+    --lu-sidebar-active: #e18f2f;
+
+    /* Accents & Roles */
+    --lu-primary: #e18f2f;
+    --lu-primary-hover: #c87a20;
+    --lu-primary-light: #fff2dc;
+    /* Строка таблицы под курсором: заметнее «primary-light», чтобы в широкой таблице было видно, чья кнопка справа. */
+    --lu-row-hover: rgba(225, 143, 47, 0.28);
+    --lu-success: #2e9e5b;
+    --lu-success-light: #eaf6ee;
+    --lu-warning: #c8841f;
+    --lu-warning-light: #fdf4e7;
+    --lu-danger: #c0392b;
+    --lu-danger-light: #fae9e8;
+    --lu-info: #2563eb;
+    --lu-info-light: #eff6ff;
+
+    --lu-input-bg: #ffffff;
+    --lu-input-border: #d8d2c2;
+    --lu-input-text: #4a3b2c;
+
+    --lu-code-bg: #efeadd;
+    --lu-code-border: #ddd2b9;
+    --lu-code-fg: #9a5308;
+}
+
+/* ── Dark (Neutral Dark) ────────────────────────────────────────────────── */
+.lu-shell[data-theme="dark"],
+[data-theme="dark"] {
+    --lu-bg-canvas: #1e1e1e;
+    --lu-surface: #252526;
+    --lu-surface-alt: #2d2d30;
+    --lu-border: #444448;
+    --lu-border-light: #38383c;
+    --lu-border-subtle: #2d2d30;
+
+    --lu-text: #f0f0f0;
+    --lu-text-muted: #b0b8c0;
+    --lu-text-subtle: #80868e;
+
+    --lu-topbar-bg: #181818;
+    --lu-topbar-text: #f0f0f0;
+    --lu-topbar-border: #38383c;
+
+    --lu-sidebar-bg: #252526;
+    --lu-sidebar-text: #d0d7de;
+    --lu-sidebar-hover: #323236;
+    --lu-sidebar-active: #4ea1ff;
+
+    --lu-primary: #4ea1ff;
+    --lu-primary-hover: #3a8fe6;
+    --lu-primary-light: rgba(78, 161, 255, 0.18);
+    --lu-row-hover: rgba(78, 161, 255, 0.30);
+    --lu-success: #34c759;
+    --lu-success-light: rgba(52, 199, 89, 0.18);
+    --lu-warning: #e5a83b;
+    --lu-warning-light: rgba(229, 168, 59, 0.18);
+    --lu-danger: #f87171;
+    --lu-danger-light: rgba(248, 113, 113, 0.18);
+    --lu-info: #4ea1ff;
+    --lu-info-light: rgba(78, 161, 255, 0.18);
+
+    --lu-input-bg: #1a1a1a;
+    --lu-input-border: #444448;
+    --lu-input-text: #f0f0f0;
+
+    --lu-code-bg: #181818;
+    --lu-code-border: #38383c;
+    --lu-code-fg: #79b8ff;
+}
+
+/* ── Emerald (Dark Forest Green) ────────────────────────────────────────── */
+.lu-shell[data-theme="emerald"],
+[data-theme="emerald"] {
+    --lu-bg-canvas: #0f1714;
+    --lu-surface: #16221d;
+    --lu-surface-alt: #1c2e27;
+    --lu-border: #233d31;
+    --lu-border-light: #2b4b3c;
+    --lu-border-subtle: #192b23;
+
+    --lu-text: #e6f6ee;
+    --lu-text-muted: #a6cbb8;
+    --lu-text-subtle: #759a89;
+
+    --lu-topbar-bg: #0a110e;
+    --lu-topbar-text: #e6f6ee;
+    --lu-topbar-border: #1f352b;
+
+    --lu-sidebar-bg: #16221d;
+    --lu-sidebar-text: #c0decf;
+    --lu-sidebar-hover: #22372f;
+    --lu-sidebar-active: #10b981;
+
+    --lu-primary: #10b981;
+    --lu-primary-hover: #059669;
+    --lu-primary-light: rgba(16, 185, 129, 0.18);
+    --lu-row-hover: rgba(16, 185, 129, 0.30);
+    --lu-success: #10b981;
+    --lu-success-light: rgba(16, 185, 129, 0.18);
+    --lu-warning: #e5a83b;
+    --lu-warning-light: rgba(229, 168, 59, 0.18);
+    --lu-danger: #f87171;
+    --lu-danger-light: rgba(248, 113, 113, 0.18);
+    --lu-info: #38bdf8;
+    --lu-info-light: rgba(56, 189, 248, 0.18);
+
+    --lu-input-bg: #0d1411;
+    --lu-input-border: #233d31;
+    --lu-input-text: #e6f6ee;
+
+    --lu-code-bg: #0d1411;
+    --lu-code-border: #233d31;
+    --lu-code-fg: #34d399;
+}
+
+/* ── Light (Neutral Clean White) ────────────────────────────────────────── */
+.lu-shell[data-theme="light"],
+[data-theme="light"] {
+    --lu-bg-canvas: #ffffff;
+    --lu-surface: #f8f9fa;
+    --lu-surface-alt: #f1f3f5;
+    --lu-border: #dcdcdc;
+    --lu-border-light: #e5e5e5;
+    --lu-border-subtle: #f0f0f0;
+
+    --lu-text: #1f2328;
+    --lu-text-muted: #57606a;
+    --lu-text-subtle: #8c959f;
+
+    --lu-topbar-bg: #1f2328;
+    --lu-topbar-text: #ffffff;
+    --lu-topbar-border: #30363d;
+
+    --lu-sidebar-bg: #f6f8fa;
+    --lu-sidebar-text: #24292f;
+    --lu-sidebar-hover: #eaeef2;
+    --lu-sidebar-active: #2563eb;
+
+    --lu-primary: #2563eb;
+    --lu-primary-hover: #1d4ed8;
+    --lu-primary-light: rgba(37, 99, 235, 0.12);
+    --lu-row-hover: rgba(37, 99, 235, 0.20);
+    --lu-success: #1f8b4c;
+    --lu-success-light: #dcfce7;
+    --lu-warning: #b8860b;
+    --lu-warning-light: #fef3c7;
+    --lu-danger: #c0392b;
+    --lu-danger-light: #fee2e2;
+    --lu-info: #0284c7;
+    --lu-info-light: #e0f2fe;
+
+    --lu-input-bg: #ffffff;
+    --lu-input-border: #dcdcdc;
+    --lu-input-text: #1f2328;
+
+    --lu-code-bg: #f3f4f6;
+    --lu-code-border: #e2e4e8;
+    --lu-code-fg: #0969da;
+}
+
+/* LinkManager V2 palettes mapped to TechnicalShell colors. */
+.lu-shell:is([data-theme="control"], [data-theme="terminal"], [data-theme="blueprint"],
+    [data-theme="office"], [data-theme="paper"], [data-theme="cosmos"],
+    [data-theme="spring"], [data-theme="summer"], [data-theme="autumn"], [data-theme="winter"]) {
+    --lm-bg:#e9edef; --lm-surface:#fff; --lm-text:#23313b; --lm-muted:#526471;
+    --lm-accent:#075a78; --lm-border:#aebbc3; --lm-head:#d9e3e8;
+    --lm-warning:#915000; --lm-radius:0px;
+    --lm-font:"Segoe UI",Arial,sans-serif;
+    --lu-font:var(--lm-font);
+    --lu-bg-canvas:var(--lm-bg);
+    --lu-surface:var(--lm-surface);
+    --lu-surface-alt:var(--lm-head);
+    --lu-text:var(--lm-text);
+    --lu-text-muted:var(--lm-muted);
+    --lu-text-subtle:var(--lm-muted);
+    --lu-border:var(--lm-border);
+    --lu-border-light:color-mix(in srgb,var(--lm-border) 65%,var(--lm-surface));
+    --lu-border-subtle:color-mix(in srgb,var(--lm-border) 40%,var(--lm-surface));
+    --lu-topbar-bg:var(--lm-head);
+    --lu-topbar-text:var(--lm-text);
+    --lu-topbar-border:var(--lm-border);
+    --lu-primary:var(--lm-accent);
+    --lu-primary-hover:color-mix(in srgb,var(--lm-accent) 80%,var(--lm-text));
+    --lu-primary-light:color-mix(in srgb,var(--lm-accent) 13%,var(--lm-surface));
+    --lu-primary-text:var(--lm-surface);
+    --lu-row-hover:color-mix(in srgb,var(--lm-accent) 23%,var(--lm-surface));
+    --lu-success:light-dark(#167442,#89e3aa);
+    --lu-danger:light-dark(#b12a28,#ffaaa0);
+    --lu-warning:var(--lm-warning);
+    --lu-info:light-dark(#1e6097,#91ceff);
+    --lu-success-light:color-mix(in srgb,var(--lu-success) 12%,var(--lm-surface));
+    --lu-danger-light:color-mix(in srgb,var(--lu-danger) 12%,var(--lm-surface));
+    --lu-warning-light:color-mix(in srgb,var(--lu-warning) 12%,var(--lm-surface));
+    --lu-info-light:color-mix(in srgb,var(--lu-info) 12%,var(--lm-surface));
+    --lu-input-bg:var(--lm-surface);
+    --lu-input-border:var(--lm-border);
+    --lu-input-text:var(--lm-text);
+    --lu-code-bg:var(--lm-head);
+    --lu-code-border:var(--lm-border);
+    --lu-code-fg:var(--lm-accent);
+    font-family:var(--lu-font);
+}
+.lu-shell[data-theme="terminal"] {
+    --lm-bg:#101a15; --lm-surface:#14221b; --lm-text:#d5efdd; --lm-muted:#a0baa9;
+    --lm-accent:#8fe3ab; --lm-border:#456752; --lm-head:#192c21; --lm-warning:#edc27d;
+    --lm-font:Consolas,"Courier New",monospace;
+    color-scheme:dark;
+}
+.lu-shell[data-theme="blueprint"] {
+    --lm-bg:#123455; --lm-surface:#183e61; --lm-text:#f2f7fc; --lm-muted:#bfd3e5;
+    --lm-accent:#9bdcf5; --lm-border:#7195b4; --lm-head:#1e4a70; --lm-warning:#ffdaa1;
+    --lm-title-font:Consolas,monospace;
+    color-scheme:dark;
+}
+.lu-shell[data-theme="office"] {
+    --lm-bg:#f3f5f9; --lm-surface:#fff; --lm-text:#24324c; --lm-muted:#586680;
+    --lm-accent:#244ea2; --lm-border:#c4ccdc; --lm-head:#e8edf7; --lm-radius:3px;
+}
+.lu-shell[data-theme="paper"] {
+    --lm-bg:#eee9dd; --lm-surface:#fffaf0; --lm-text:#373126; --lm-muted:#6c6251;
+    --lm-accent:#73500d; --lm-border:#b2a58a; --lm-head:#f4eddf;
+    --lm-title-font:Georgia,"Times New Roman",serif;
+}
+.lu-shell[data-theme="cosmos"] {
+    --lm-bg:#15152a; --lm-surface:#20203a; --lm-text:#ecebfa; --lm-muted:#bcb8d4;
+    --lm-accent:#b9b2ff; --lm-border:#626085; --lm-head:#2b294a; --lm-warning:#ffd19b;
+    --lm-radius:8px; color-scheme:dark;
+}
+.lu-shell[data-theme="spring"] {
+    --lm-bg:#edf5ed; --lm-surface:#fbfff9; --lm-text:#263f32; --lm-muted:#536958;
+    --lm-accent:#276540; --lm-border:#adc7ad; --lm-head:#deeedb; --lm-radius:8px;
+}
+.lu-shell[data-theme="summer"] {
+    --lm-bg:#f6f0d9; --lm-surface:#fffdf4; --lm-text:#30423b; --lm-muted:#62664c;
+    --lm-accent:#066777; --lm-border:#bcb48a; --lm-head:#eee3af;
+}
+.lu-shell[data-theme="autumn"] {
+    --lm-bg:#30251e; --lm-surface:#3a2d24; --lm-text:#f6eadd; --lm-muted:#cebaaa;
+    --lm-accent:#ffc28e; --lm-border:#896b52; --lm-head:#4b3627; --lm-warning:#f4d37f;
+    --lm-title-font:Georgia,"Times New Roman",serif;
+    color-scheme:dark;
+}
+.lu-shell[data-theme="winter"] {
+    --lm-bg:#eef5f9; --lm-surface:#fff; --lm-text:#203c51; --lm-muted:#506b80;
+    --lm-accent:#205b83; --lm-border:#aac5d6; --lm-head:#e1eef5;
+}

@@ -1,0 +1,46 @@
+@page "/mcp-guide"
+@inject IConfiguration Settings
+<PageTitle>Подключение MCP — ComfyUI</PageTitle>
+
+<section class="panel studio-panel">
+    <h1>Подключение MCP</h1>
+    <p>Адрес Streamable HTTP <code>@(Settings["PublicUrl"]?.TrimEnd('/'))/mcp</code></p>
+    @if (Settings["Security:Mode"] == "Local")
+    {
+        <p>Подключите агент на этом компьютере по локальному адресу. Доменная учётная запись не требуется.</p>
+    }
+    else
+    {
+    <p> Клиент с поддержкой Windows Negotiate может использовать его напрямую из доменной сессии.</p>
+    <p>Для SPLA и клиентов без Windows Negotiate сохраните <a href="/mcp-guide/bridge">Connect-ComfyMcp.ps1</a> на компьютер с агентом. Скрипт запускается через stdio с доменной учёткой процесса SPLA. Он использует доверенный сертификат и текущую учётку Windows.</p>
+    <h2>SPLA</h2>
+    <p>Добавьте этот сервер в раздел внешних MCP проекта <code>.spla</code>, дополнив существующий список <code>mcp.servers</code>. Замените путь на фактический путь к скачанному скрипту. Перезапустите <code>spla serve</code> для применения.</p>
+    <pre>@SplaConfig</pre>
+    <h2>Промпт для агента</h2>
+    <pre class="mcp-prompt">@AgentPrompt</pre>
+    <p>Результат доступен по HTTPS владельцу задачи. Если предпросмотр в агенте открывается без доменной учётки, используйте ссылку в браузере.</p>
+    }
+</section>
+
+@code {
+    private const string SplaConfig = """
+        mcp:
+          servers:
+            - id: comfyui
+              name: ComfyUI
+              transport: stdio
+              command: pwsh
+              args:
+                - -NoProfile
+                - -File
+                - 'C:ToolsConnect-ComfyMcp.ps1'
+        """;
+
+    private const string AgentPrompt = """
+        Подключи внешний MCP ComfyUI к текущему проекту SPLA через stdio по схеме выше.
+        Используй скачанный Connect-ComfyMcp.ps1 и его абсолютный путь. Сохрани остальные MCP-записи.
+        После подключения вызови comfyui_list_models и comfyui_get_queue.
+        Когда я попрошу изображение, поставь задачу через comfyui_enqueue_generation.
+        Проверь её через comfyui_get_generation и верни HTTPS-ссылку на PNG и время рендера.
+        """;
+}

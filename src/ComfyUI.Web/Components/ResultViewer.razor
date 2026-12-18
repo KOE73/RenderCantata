@@ -1,0 +1,29 @@
+<dialog id="result-dialog" aria-label="Просмотр результатов цепочки">
+    <div class="viewer-tools">
+        <button type="button" id="view-list" aria-pressed="true" aria-controls="view-strip" aria-label="Миниатюры" data-tooltip="Показать или скрыть миниатюры цепочки"><i class="ti ti-list"></i></button>
+        <div>
+            <button type="button" id="view-prev" data-tooltip="Предыдущая попытка (←)" aria-label="Предыдущая попытка"><i class="ti ti-arrow-left"></i></button>
+            <output id="view-index"></output>
+            <button type="button" id="view-next" data-tooltip="Следующая попытка (→)" aria-label="Следующая попытка"><i class="ti ti-arrow-right"></i></button>
+        </div>
+        <div>
+            <button type="button" id="view-minus" aria-label="Уменьшить" data-tooltip="Уменьшить (−)"><i class="ti ti-minus"></i></button>
+            <output id="view-scale"></output>
+            <button type="button" id="view-plus" aria-label="Увеличить" data-tooltip="Увеличить (+)"><i class="ti ti-plus"></i></button>
+            <button type="button" id="view-fit" data-tooltip="Показать целиком (0)">Вписать</button>
+            <button type="button" id="view-native" data-tooltip="Один пиксель изображения на пиксель страницы (1)">1:1</button>
+        </div>
+        <label data-tooltip="При переходе сохранить масштаб и центр выбранного участка"><input type="checkbox" id="view-lock" checked /> Сохранять масштаб</label>
+        <label data-tooltip="Показать рядом исходную попытку этой ветки"><input type="checkbox" id="view-compare" /> Сравнить с исходной</label>
+        <a id="save-full" download>Скачать PNG</a>
+        <button type="button" id="view-close" autofocus data-tooltip="Закрыть (Esc)"><i class="ti ti-x"></i> Закрыть</button>
+    </div>
+    <div class="viewer-body">
+        <nav id="view-strip" aria-label="Изображения цепочки"></nav>
+        <div id="view-divider" role="separator" aria-orientation="vertical" aria-label="Ширина миниатюр" tabindex="0" data-tooltip="Тяните границу или нажимайте стрелки, чтобы изменить ширину"></div>
+        <div class="studio-result">
+        <figure id="parent-result" hidden><figcaption></figcaption><div class="media-host"></div></figure>
+        <figure id="current-result"><figcaption></figcaption><div class="media-host"></div></figure>
+        </div>
+    </div>
+</dialog>

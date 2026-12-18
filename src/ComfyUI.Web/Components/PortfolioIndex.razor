@@ -1,0 +1,6 @@
+@page "/portfolio"
+@page "/portfolio/{Model}"
+<Portfolio Model="@Model" />
+@code {
+    [Parameter] public string? Model { get; set; }
+}

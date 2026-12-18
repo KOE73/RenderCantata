@@ -1,0 +1,21 @@
+@page "/settings/users"
+<PageTitle>Пользователи — ComfyUI</PageTitle>
+<section class="panel studio-panel" data-users>
+    <h1>Пользователи</h1>
+    <label>Поиск <input id="user-search" type="search" /></label>
+    <output id="users-status" aria-live="polite"></output>
+    <div class="studio-table"><table>
+        <thead><tr><th>Логин</th><th>Имя</th><th>Роль</th><th>Доступ</th><th>Изменить</th></tr></thead>
+        <tbody id="users-list"></tbody>
+    </table></div>
+    <dialog id="user-dialog">
+        <form id="user-form">
+            <input name="id" type="hidden" />
+            <label>Имя <input name="displayName" maxlength="256" required /></label>
+            <label><input name="administrator" type="checkbox" /> Администратор</label>
+            <label><input name="active" type="checkbox" /> Доступ разрешён</label>
+            <button type="submit">Сохранить</button>
+            <button type="button" id="user-close">Отмена</button>
+        </form>
+    </dialog>
+</section>

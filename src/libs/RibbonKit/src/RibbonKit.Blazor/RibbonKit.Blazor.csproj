@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>RibbonKit</RootNamespace>
+    <Description>Composable command ribbon and layout editor for Blazor.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Authors>RibbonKit contributors</Authors>
+    <Company>RibbonKit contributors</Company>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

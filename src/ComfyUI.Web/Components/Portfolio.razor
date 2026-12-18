@@ -1,0 +1,48 @@
+@inject GenerationStore Store
+@inject IConfiguration Config
+<PageTitle>Портфолио — ComfyUI</PageTitle>
+<section class="panel studio-panel catalog-page">
+    <header><h1>Портфолио · @(Entry?.Name ?? "Все модели")</h1>
+        @if(Model != null){<a href="/portfolio">Все работы</a>}
+        @if(Entry != null){<a href="@($"/generate?model={Model}")">Генерация</a>}
+    </header>
+    <div class="work-grid">
+        @foreach(var item in Works)
+        {
+            <figure>
+                @if(item.Type.StartsWith("image/"))
+                {
+                    <a href="@item.Url" target="_blank" rel="noopener"><img loading="lazy" src="@item.Url" alt="@item.Name" /></a>
+                }
+                else if(item.Type.StartsWith("audio/"))
+                {
+                    <audio controls preload="metadata" src="@item.Url"></audio>
+                }
+                else
+                {
+                    <video controls playsinline preload="metadata" src="@item.Url"></video>
+                }
+                <figcaption><a href="@($"/portfolio/{item.Id}")">@item.Name</a>
+                <a href="@($"/generate?model={item.Id}&mode={item.Mode}")">Выбрать</a></figcaption>
+            </figure>
+        }
+    </div>
+    @if(Works.Count==0){<p>Пока нет опубликованных работ.</p>}
+</section>
+@code {
+    [Parameter] public string? Model { get; set; }
+    private ImageModel? Entry => ImageCatalog.Models.FirstOrDefault(m=>m.Id==Model);
+    private readonly List<(string Id,string Name,string Type,string Url,string Mode)> Works = [];
+    protected override void OnParametersSet()
+    {
+        Works.Clear();
+        using var os = Store.Open();
+        var models = ImageCatalog.Models.Where(m=>Model==null || m.Id==Model).ToDictionary(m=>m.Id);
+        foreach(var job in os.GetObjectsQuery<Attempt>().Where(a=>a.PublishedUtc!=null && a.HistoryDeletedUtc==null && a.MediaRemovedUtc==null).OrderByDescending(a=>a.PublishedUtc).ToList())
+            if(models.TryGetValue(job.Model,out var model))
+                Works.Add((model.Id,model.Name,model.MediaType,$"/api/portfolio/{job.Oid}",job.ScenarioId??""));
+        foreach(var model in models.Values)
+            if(Config[$"Gallery:Attempts:{model.Id}"] is string key && Guid.TryParse(key,out var id) && os.GetObjectByKey<Attempt>(id) is { HiddenFromPortfolio:false, MediaRemovedUtc:null, HistoryDeletedUtc:null })
+                Works.Add((model.Id,model.Name,model.MediaType,$"/api/examples/{model.Id}?v={key}","generate"));
+    }
+}

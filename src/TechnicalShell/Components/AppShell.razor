@@ -1,0 +1,120 @@
+@inherits LayoutComponentBase
+@using RibbonKit.Rendering
+@inject NavigationManager Navigation
+@implements IDisposable
+@inject UiText L
+@inject ShellOptions Options
+@inject IJSRuntime JS
+<CascadingValue Name="Language" Value="@L.Language">
+<div class="lu-shell" data-theme="@theme" data-density="@density" data-panel-scheme="@panelScheme" data-tooltips="@tooltips.ToString().ToLowerInvariant()">
+    @if (Options.Navigation.Count > 0)
+    {
+        <comfy-ribbon class="comfy-ribbon">
+            <RibbonKit.Rendering.Ribbon View="view" ActiveTabId="@activeTab" ActiveTabChanged="SelectTab"
+                                        Orientation="RibbonOrientation.Top" Collapsed="collapsed" CommandInvoked="Run">
+                <IconTemplate Context="action">
+                    @if (action.IconKey?.StartsWith("brand-") == true)
+                    {
+                        <img class="model-mark" src="@($"brands/{action.IconKey[6..]}")" alt="" />
+                    }
+                    else if (action.IconKey?.StartsWith("theme-") == true)
+                    {
+                        <span class="theme-icon" aria-hidden="true" style="@($"mask-image:url('_content/TechnicalShell/icons/themes/{action.IconKey[6..]}.svg')")"></span>
+                    }
+                    else if (action.IconKey?.StartsWith("sample-") == true)
+                    {
+                        <span class="panel-scheme-sample" data-sample="@action.IconKey[7..]" aria-hidden="true"><span></span><span></span></span>
+                    }
+                    else
+                    {
+                        <i class="ti ti-@action.IconKey" aria-hidden="true"></i>
+                    }
+                </IconTemplate>
+            </RibbonKit.Rendering.Ribbon>
+            <div class="ribbon-tools">
+                <div class="shell-stats"><SectionOutlet SectionName="TopBarStats" /></div>
+                <SectionOutlet SectionName="TopBarProfile" />
+                <button data-tooltip="EN / RU" @onclick="ToggleLanguage">@L.Language.ToUpperInvariant()</button>
+                <button class="ribbon-collapse" aria-label="@CollapseLabel" data-tooltip="@CollapseLabel"
+                        aria-expanded="@(!collapsed ? "true" : "false")" @onclick="ToggleMenu">
+                    <i class="ti ti-chevron-@(collapsed ? "down" : "up")" aria-hidden="true"></i>
+                </button>
+            </div>
+        </comfy-ribbon>
+    }
+    <div class="shell-body">
+        <main class="shell-content">@Body</main>
+    </div>
+</div>
+</CascadingValue>
+@code {
+    private string theme="cream",density="nano";
+    private string panelScheme = "compact";
+    private bool collapsed;
+    private bool tooltips;
+    private static readonly (string Id, string Name, string Icon)[] themes =
+    [
+        // Светлые
+        ("light", "Светлая", "sun"),
+        ("cream", "Кремовая", "ice-cream"),
+        ("paper", "Бумага", "theme-file-text"),
+        ("control", "Диспетчерская", "theme-device-desktop-analytics"),
+        ("office", "Офис", "theme-building-skyscraper"),
+        // Тёмные
+        ("dark", "Тёмная", "moon"),
+        ("emerald", "Изумрудная", "trees"),
+        ("cosmos", "Космос", "theme-planet"),
+        ("terminal", "Терминал", "theme-terminal-2"),
+        ("blueprint", "Чертёж", "theme-ruler-measure"),
+        // Тематические
+        ("spring", "Весна", "theme-flower"),
+        ("summer", "Лето", "theme-sun"),
+        ("autumn", "Осень", "theme-leaf"),
+        ("winter", "Зима", "theme-snowflake")
+    ];
+    private readonly (string Id,string Name,string Icon)[] densities=[("nano","Ультракомпактная","baseline-density-small"),("mini","Компактная","baseline-density-medium"),("norm","Обычная","baseline-density-large")];
+    private readonly (string Id, string Name)[] panelSchemes =
+        [("compact", "Слитно"), ("rounded", "Скруглённые"), ("square", "Прямые")];
+
+    protected override void OnInitialized()
+    {
+        theme=themes.Any(t=>t.Id==Options.DefaultTheme) ? Options.DefaultTheme : "cream";
+        density=densities.Any(d=>d.Id==Options.DefaultDensity) ? Options.DefaultDensity : "nano";
+        L.SetLanguage(Options.DefaultLanguage);
+        tooltips=Options.DefaultTooltips;
+        L.Changed+=Refresh;Options.Changed+=Refresh;
+        Navigation.LocationChanged += LocationChanged;
+        Rebuild();
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if(!firstRender) return;
+        await JS.InvokeVoidAsync("import", "./_content/TechnicalShell/ui-tooltip.js?v=20261217-focus");
+        try {
+            var savedTheme=await Read("theme");var savedDensity=await Read("density");
+            if(themes.Any(t=>t.Id==savedTheme)) theme=savedTheme!;
+            if(densities.Any(d=>d.Id==savedDensity)) density=savedDensity!;
+            var savedPanelScheme = await Read("panelScheme");
+            if (panelSchemes.Any(scheme => scheme.Id == savedPanelScheme)) panelScheme = savedPanelScheme!;
+            L.SetLanguage(await Read("language") ?? Options.DefaultLanguage);
+            collapsed=await Read("menu")=="collapsed";
+            var savedTooltips=await Read("tooltips");if(savedTooltips is "true" or "false")tooltips=savedTooltips=="true";
+        } catch(JSException) { /* Browser storage may be unavailable; defaults still work. */ }
+        Rebuild();
+        StateHasChanged();
+    }
+    private void Refresh() => _=InvokeAsync(() => { Rebuild(); StateHasChanged(); });
+    private ValueTask<string?> Read(string key)=>JS.InvokeAsync<string?>("localStorage.getItem",Options.StoragePrefix+"."+key);
+    private async Task Write(string key,string value) { try { await JS.InvokeVoidAsync("localStorage.setItem",Options.StoragePrefix+"."+key,value); } catch(JSException) { } }
+    private async Task SetTheme(string value) { theme=value;await Write("theme",value); }
+    private async Task SetDensity(string value) { density=value;await Write("density",value); }
+    private async Task SetPanelScheme(string value)
+    {
+        panelScheme = value;
+        await Write("panelScheme", value);
+    }
+    private async Task ToggleLanguage() { L.SetLanguage(L.Language=="ru" ? "en" : "ru");await Write("language",L.Language); }
+    private async Task ToggleMenu() { collapsed=!collapsed;await Write("menu",collapsed ? "collapsed" : "expanded"); }
+    private async Task ToggleTooltips() { tooltips=!tooltips;await Write("tooltips",tooltips ? "true" : "false"); }
+    public void Dispose() { Navigation.LocationChanged -= LocationChanged; L.Changed-=Refresh;Options.Changed-=Refresh; }
+}
