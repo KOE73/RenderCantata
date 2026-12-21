@@ -7,8 +7,8 @@ namespace RenderCantata.Web;
 
 public static class GenerationEndpoints
 {
-    private const int MaxReferences = 4;
-    private const int MaxReferenceSize = 10 * 1024 * 1024;
+    internal const int MaxReferences = 4;
+    internal const int MaxReferenceSize = 10 * 1024 * 1024;
     private static readonly string[] Models = ImageCatalog.Models.Select(model => model.Id).ToArray();
 
     public static void MapGenerationEndpoints(this WebApplication app)

@@ -16,19 +16,30 @@ public sealed class RenderCantataMcpTools(GenerationStore store, GenerationAcces
         CurrentUser(os);
         return ImageCatalog.Models.Select(model => new
         {
-            model.Id, model.Name, model.Tags, model.Focus, model.Strength, model.Limitation, supportsReferences = model.Scenarios.Any(s => s.ReferenceNode != null), scenarios = model.Scenarios.Select(s => new { s.Id, s.Name, s.Purpose, s.LanguageTrial, s.Steps, s.Multiple, s.Geometry, maxReferences = s.ReferenceNode == null ? 0 : s.MaxReferences }),
+            model.Id, model.Name, model.Tags, model.Focus, model.Strength, model.Limitation, supportsReferences = model.Scenarios.Any(s => s.ReferenceNode != null), scenarios = model.Scenarios.Select(s => new { s.Id, s.Name, s.Purpose, s.LanguageTrial, s.Steps, s.Multiple, s.Geometry, s.Annotation, minReferences = s.ReferenceNode == null ? 0 : Math.Max(1,s.MinReferences), maxReferences = s.ReferenceNode == null ? 0 : s.MaxReferences }),
             portfolio = Link($"portfolio/{model.Id}")
         }).ToArray();
     }
 
-    [McpServerTool(Name = "enqueue_generation"), Description("Поставить генерацию изображения в общую очередь ComfyUI и вернуть идентификатор заявки.")]
+    [McpServerTool(Name = "enqueue_generation"), Description("Создать или изменить изображение. Для правки передайте исходные фото в references и режим scenario из list_models. Предыдущая генерация не нужна.")]
     public async Task<object> Enqueue(string model, string prompt, Guid? parentId = null,
-        bool reuseReferences = false, [Description("Seed десятичной строкой. Пропустите для случайного значения.")] string? seed = null, CancellationToken cancellationToken = default)
+        bool reuseReferences = false, [Description("Seed десятичной строкой. Пропустите для случайного значения.")] string? seed = null,
+        [Description("Идентификатор режима из list_models, например edit или mask.")] string? scenario = null,
+        [Description("До 4 фото PNG/JPEG по 10 МиБ. Каждый элемент — Base64 или data URI. В новом мосте PowerShell также file:имя.jpg из папки RenderCantata-References в профиле пользователя.")] string[]? references = null,
+        [Description("Области для mask или move. x, y от левого верхнего угла, width, height в долях кадра от 0 до 1.")] McpRegion[]? regions = null,
+        CancellationToken cancellationToken = default)
     {
         using var os = store.Open();
         var identity = CurrentUser(os);
+        if (reuseReferences && (parentId == null || references is { Length: > 0 }))
+            throw new McpException("Для reuseReferences укажите parentId и не передавайте новые файлы.");
+        if (regions is { Length: > 0 } && (regions.Length > 12 || regions.Any(r => r is null) ||
+            ImageCatalog.Models.FirstOrDefault(m => m.Id == model)?.Scenarios.FirstOrDefault(s => s.Id == scenario)?.Annotation is null))
+            throw new McpException("Для областей укажите режим с разметкой и до 12 прямоугольников.");
+        var settings = new GenerationSettings { Regions = regions?.Select(r => new Region(r.X,r.Y,r.Width,r.Height,r.Label ?? "")).ToArray() ?? [] };
+        using var photos = new McpPhotos(references);
         var result = await GenerationEndpoints.Enqueue(os, store, identity, model, prompt.Trim(), parentId,
-            reuseReferences, [], cancellationToken, seed: seed);
+            reuseReferences, photos.Files, cancellationToken, seed: seed, scenarioId: scenario, settingsJson: settings.Serialize());
         if (result is IStatusCodeHttpResult { StatusCode: 202 } && result is IValueHttpResult { Value: not null } accepted)
             return new { attempt = accepted.Value, queue = Link("queue") };
         throw new McpException((result as IValueHttpResult)?.Value as string

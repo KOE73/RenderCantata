@@ -41,6 +41,11 @@
         Используй скачанный Connect-RenderCantataMcp.ps1 и его абсолютный путь. Сохрани остальные MCP-записи.
         После подключения вызови rendercantata_list_models и rendercantata_get_queue.
         Когда я попрошу изображение, поставь задачу через rendercantata_enqueue_generation.
+        Для правки скачай свежий мост и передай фото через references. Пример для Qwen
+        {"model":"qwen","scenario":"edit","prompt":"Убери ведро у бассейна, сохрани остальную сцену","references":["file:pool.jpg"]}
+        Файл pool.jpg должен лежать в папке RenderCantata-References профиля пользователя на компьютере моста.
+        Клиент с прямым HTTP-подключением передаёт в references содержимое PNG или JPEG в Base64.
+        Для точечной правки выбери mask и передай regions, например [{"x":0.1,"y":0.6,"width":0.2,"height":0.2}].
         Проверь её через rendercantata_get_generation и верни HTTPS-ссылку на PNG и время рендера.
         """;
 }

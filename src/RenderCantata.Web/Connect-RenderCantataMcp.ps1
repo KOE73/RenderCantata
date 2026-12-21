@@ -17,6 +17,37 @@ try {
         $request = [Net.Http.HttpRequestMessage]::new([Net.Http.HttpMethod]::Post, $endpoint)
         $response = $null
         try {
+            if ($message.method -eq 'tools/call' -and $message.params.name -eq 'enqueue_generation') {
+                $refs = $message.params.arguments.references
+                if ($null -ne $refs) {
+                    if ($refs -isnot [array] -or $refs.Count -gt 4) { throw 'Expected an array of up to four images.' }
+                    for ($i=0; $i -lt $refs.Count; $i++) {
+                        $ref = $refs[$i]
+                        if ($ref -notlike 'file:*') { continue }
+                        $leaf = $ref.Substring(5)
+                        if ($leaf -notmatch '\A[\p{L}\p{N}_-][\p{L}\p{N} _.-]*\.(png|jpe?g)\z' -or $leaf -match '^(CON|PRN|AUX|NUL|COM\d|LPT\d) *\.') {
+                            throw 'Use file:photo.jpg without a path.'
+                        }
+                        $root = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'RenderCantata-References'
+                        $path = Join-Path $root $leaf
+                        foreach ($item in $root,$path) {
+                            if (![IO.Path]::Exists($item) -or ([IO.File]::GetAttributes($item) -band [IO.FileAttributes]::ReparsePoint)) {
+                                throw 'Place a regular image in RenderCantata-References under the bridge user profile.'
+                            }
+                        }
+                        $stream = [IO.File]::OpenRead($path)
+                        try {
+                            if ($stream.Length -lt 8 -or $stream.Length -gt 10MB) { throw 'Image must be at most 10 MiB.' }
+                            $bytes = [byte[]]::new($stream.Length)
+                            $stream.ReadExactly($bytes,0,$bytes.Length)
+                            $magic = [BitConverter]::ToString($bytes,0,8)
+                            if ($magic -ne '89-50-4E-47-0D-0A-1A-0A' -and $magic -notlike 'FF-D8-FF-*') { throw 'PNG or JPEG required.' }
+                            $refs[$i] = [Convert]::ToBase64String($bytes)
+                        } finally { $stream.Dispose() }
+                    }
+                    $line = $message | ConvertTo-Json -Depth 80 -Compress
+                }
+            }
             $request.Headers.Accept.ParseAdd('application/json')
             $request.Headers.Accept.ParseAdd('text/event-stream')
             if ($protocol) { $request.Headers.Add('MCP-Protocol-Version', $protocol) }
