@@ -6,8 +6,15 @@
     <Product>RenderCantata</Product>
     <StudioSecurity Condition="'$(StudioSecurity)' == ''">true</StudioSecurity>
     <DefineConstants Condition="'$(StudioSecurity)' == 'false'">$(DefineConstants);STANDALONE</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(StudioTranslation)' == 'true'">
+    <PackageReference Include="SPLA.LLM.OpenAiCompat" Version="0.2.9" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(StudioTranslation)' == 'true'">
+    <DefineConstants>$(DefineConstants);STUDIO_TRANSLATION</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="DevExpress.Xpo" Version="26.1.5" />

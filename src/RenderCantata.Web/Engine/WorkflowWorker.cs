@@ -34,7 +34,7 @@ public sealed class WorkflowWorker(GenerationStore store, IHostEnvironment envir
                         var queue = await client.GetFromJsonAsync<JsonObject>("queue", stoppingToken);
                         if (queue?["queue_running"] is JsonArray { Count: 0 } && queue["queue_pending"] is JsonArray { Count: 0 })
                         {
-                            using var response = await client.PostAsJsonAsync("free", new { unload_models = true, free_memory = true }, stoppingToken);
+                            using var response = await client.PostAsJsonAsync("free", new { unload_models = true, free_memory = true }, StudioJson.Web, stoppingToken);
                             unloaded = response.IsSuccessStatusCode;
                         }
                     }
@@ -135,7 +135,7 @@ public sealed class WorkflowWorker(GenerationStore store, IHostEnvironment envir
             }
             if (scenario.Caption == "ideogram")
                 text["text"] = new JsonObject { ["aspect_ratio"] = MediaInfo.Ratio(settings.Width,settings.Height),
-                    ["high_level_description"] = prompt }.ToJsonString();
+                    ["high_level_description"] = prompt }.ToJsonString(StudioJson.Model);
             if (scenario.Caption == "instruction")
                 text["text"] = System.Text.Json.JsonSerializer.Serialize(new {
                     target_canvas = MediaInfo.Ratio(width,height),
@@ -146,7 +146,7 @@ public sealed class WorkflowWorker(GenerationStore store, IHostEnvironment envir
                         style_change_instructions = Array.Empty<string>(),
                         style_that_stay_the_same = Array.Empty<string>()
                     }
-                });
+                }, StudioJson.Model);
             if (scenario.Caption == "layout")
                 text["text"] = System.Text.Json.JsonSerializer.Serialize(new {
                     summary = new { caption = prompt }, bbox_coord_space="abs_centralized", bbox_format="yxyx",
@@ -157,7 +157,7 @@ public sealed class WorkflowWorker(GenerationStore store, IHostEnvironment envir
                             bbox=new[]{Math.Floor(r.Y*height)-height/2,Math.Floor(r.X*width)-width/2,
                                 Math.Ceiling((r.Y+r.Height)*height)-height/2,Math.Ceiling((r.X+r.Width)*width)-width/2}};
                     })
-                });
+                }, StudioJson.Model);
             if (scenario.Annotation=="move")
             {
                 static string Box(Region r) => $"[{Math.Round(1000*r.X)}, {Math.Round(1000*r.Y)}, {Math.Round(1000*(r.X+r.Width))}, {Math.Round(1000*(r.Y+r.Height))}]";
@@ -194,7 +194,7 @@ public sealed class WorkflowWorker(GenerationStore store, IHostEnvironment envir
             return;
         }
 
-        using var response = await client.PostAsJsonAsync("prompt", new { prompt = graph }, cancellation);
+        using var response = await client.PostAsJsonAsync("prompt", new { prompt = graph }, StudioJson.Model, cancellation);
         if (!response.IsSuccessStatusCode)
         {
             if ((int)response.StatusCode >= 500) return;

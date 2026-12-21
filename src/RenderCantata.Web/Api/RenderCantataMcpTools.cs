@@ -16,7 +16,7 @@ public sealed class RenderCantataMcpTools(GenerationStore store, GenerationAcces
         CurrentUser(os);
         return ImageCatalog.Models.Select(model => new
         {
-            model.Id, model.Name, model.Tags, model.Focus, supportsReferences = model.Scenarios.Any(s => s.ReferenceNode != null), scenarios = model.Scenarios.Select(s => new { s.Id, s.Name, s.Purpose, s.Steps, s.Multiple, s.Geometry, maxReferences = s.ReferenceNode == null ? 0 : s.MaxReferences }),
+            model.Id, model.Name, model.Tags, model.Focus, model.Strength, model.Limitation, supportsReferences = model.Scenarios.Any(s => s.ReferenceNode != null), scenarios = model.Scenarios.Select(s => new { s.Id, s.Name, s.Purpose, s.LanguageTrial, s.Steps, s.Multiple, s.Geometry, maxReferences = s.ReferenceNode == null ? 0 : s.MaxReferences }),
             portfolio = Link($"portfolio/{model.Id}")
         }).ToArray();
     }

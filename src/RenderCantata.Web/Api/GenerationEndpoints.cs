@@ -17,6 +17,9 @@ public static class GenerationEndpoints
 #if !STANDALONE
         api.RequireAuthorization();
 #endif
+#if STUDIO_TRANSLATION
+        api.MapPost("/translate", TranslationEndpoint.Translate);
+#endif
         api.MapPut("/portfolio/{id:guid}", PortfolioEndpoints.Publish);
         api.MapGet("/portfolio/{id:guid}", PortfolioEndpoints.Read);
         api.MapGet("/models", () => Models);

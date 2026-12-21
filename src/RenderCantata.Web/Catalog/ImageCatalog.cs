@@ -15,7 +15,7 @@ internal static class ImageCatalog
     {
         WorkflowRoot = Path.Combine(root, "Workflows");
         var json = File.ReadAllText(Path.Combine(root, "Catalog", "models.json"));
-        var models = System.Text.Json.JsonSerializer.Deserialize<ImageModel[]>(json, System.Text.Json.JsonSerializerOptions.Web)
+        var models = System.Text.Json.JsonSerializer.Deserialize<ImageModel[]>(json, StudioJson.Web)
             ?? throw new InvalidDataException("Empty catalog");
         if (models.Length == 0 || models.DistinctBy(m => m.Id).Count() != models.Length)
             throw new InvalidDataException("Model identifiers must be unique.");

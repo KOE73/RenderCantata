@@ -57,6 +57,7 @@
         const viewer = byId('ref-view'), full = viewer.querySelector('img');
         studioHelp(form);
         const params = studioParameters(form);
+        const translation = studioTranslation(form);
         const supported = params.supports;
         byId('mark-ref').onclick = () => params.annotate(list.querySelector('img'));
         let items = [], revision = 0;
@@ -241,6 +242,7 @@
                 name:'Референс ' + (i + 1), url:'/api/attempts/' + job.id + '/references/' + i
             }));
             params.restore(job);
+            translation.restore(job?.settings?.editors);
             drawRefs();
             remember(job?.id);
             status.textContent = '';
@@ -300,7 +302,7 @@
             const query = search.value.trim().toLowerCase();
             const fragment = document.createDocumentFragment();
             for (const [root, attempts] of groups) {
-                const match = attempts.find(j => !query || [j.chainTitle,name(j), j.prompt, j.negativePrompt].join(' ').toLowerCase().includes(query));
+                const match = attempts.find(j => !query || [j.chainTitle,name(j), j.prompt, j.negativePrompt, j.settings?.editors?.prompt?.original].join(' ').toLowerCase().includes(query));
                 if (!match) continue;
                 const button = document.createElement('button');
                 button.type = 'button';
@@ -492,7 +494,7 @@
             const data = new FormData(form);
             const selected = params.edit() ? [...items] : [];
             data.set('portfolio',String(portfolio));
-            data.set('settings',params.serialize());
+            if (!translation.apply(data, JSON.parse(params.serialize()))) return;
             const submitted = revision;
             data.set('reuseReferences', 'false');
             if (submit.disabled) return;

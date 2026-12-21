@@ -6,6 +6,7 @@
         <input type="search" placeholder="Модель, задача, тег" aria-label="Поиск по гиду" @bind="Search" @bind:event="oninput" />
     </header>
     <p>Шаги задают число уточнений результата. У каждой модели свой ориентир. В режиме «Свободно» ширина и высота задаются отдельно в диапазоне 256–2048 пикселей, до 6:1 в любую сторону.</p>
+    <p>RU и EN — результаты одной пары запусков на русском и английском с seed 745120. В каждой паре совпадают настройки и исходники. Для генерации без фото сравнивали только текстовые задания.</p>
     @foreach(var model in ImageCatalog.Models.Where(Matches))
     {
         <article class="guide-entry">
@@ -24,10 +25,17 @@
                 <p><b>Ограничения</b> · @model.Limitation</p>
                 @foreach(var mode in model.Scenarios)
                 {
-                    <div class="workflow-line">
+                    <div class="workflow-line" id="@($"{model.Id}-{mode.Id}")">
                         <strong>@mode.Name</strong>
                         <div>@mode.Purpose
                             <small>@mode.Steps шагов · @(mode.ReferenceNode==null?"без фото":mode.MinReferences==2?"два фото":mode.MaxReferences==1?"одно фото":$"до {mode.MaxReferences} фото") · @(mode.Negative==null?"без негативного промпта":"есть негативный промпт") · @(mode.Geometry=="fixed"?(mode.Id=="sfx"?"FLAC · 10 с":mode.Id=="animate"?"MP4 · 384×640":"FLAC · до 30 с"):mode.Geometry=="reference"?"по исходнику":$"размер кратен {mode.Multiple} пикс.")</small>
+                            @if (mode.LanguageTrial is { } trial)
+                            {
+                                <dl class="language-trial">
+                                    <dt lang="en">RU</dt><dd>@trial.Ru</dd>
+                                    <dt lang="en">EN</dt><dd>@trial.En</dd>
+                                </dl>
+                            }
                         </div>
                         <a href="@($"/generate?model={model.Id}&mode={mode.Id}")">Выбрать</a>
                     </div>
@@ -39,5 +47,5 @@
 </section>
 @code {
     private string Search = "";
-    private bool Matches(ImageModel model) => string.Join(" ",model.Name,model.Focus,model.Strength,string.Join(" ",model.Tags??[]),string.Join(" ",model.Scenarios.Select(s=>s.Name+" "+s.Purpose))).Contains(Search.Trim(),StringComparison.OrdinalIgnoreCase);
+    private bool Matches(ImageModel model) => string.Join(" ",model.Name,model.Focus,model.Strength,string.Join(" ",model.Tags??[]),string.Join(" ",model.Scenarios.Select(s=>s.Name+" "+s.Purpose+" "+s.LanguageTrial?.Ru+" "+s.LanguageTrial?.En))).Contains(Search.Trim(),StringComparison.OrdinalIgnoreCase);
 }

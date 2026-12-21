@@ -1,0 +1,12 @@
+#generation-form .translation-toggle {margin-inline-start:auto}
+#generation-form :is(.translation-toggle,.translation-tools,.translation-tools label,.editor-head) {
+    display:flex;align-items:center;gap:var(--row-space);flex-wrap:wrap
+}
+#generation-form .translation-tools {margin-inline-start:auto;gap:var(--space)}
+#generation-form .editor-panes {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space)}
+#generation-form .positive {display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--row-space)}
+#generation-form .chosen-text {outline:2px solid var(--lu-primary);outline-offset:-2px}
+#generation-form .editor-panes textarea {min-width:0;width:100%}
+@media(max-width:700px) {
+    #generation-form .editor-panes {grid-auto-flow:row}
+}

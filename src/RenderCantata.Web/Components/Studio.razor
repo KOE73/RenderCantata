@@ -32,7 +32,7 @@
             <div class="model-grid">
                 @foreach (var entry in ImageCatalog.Models)
                 {
-                    <button type="button" data-model="@entry.Id" data-tooltip="@entry.Focus">
+                    <button type="button" data-model="@entry.Id" data-tooltip="@($"{entry.Focus} {entry.Strength}")">
                         @if (Settings[$"Gallery:Attempts:{entry.Id}"] is { } example)
                         {
                             <img src="@($"/api/examples/{entry.Id}?v={example}")" alt="" />
@@ -58,7 +58,7 @@
                 <select name="model" hidden>
                     @foreach (var model in ImageCatalog.Definitions)
                     {
-                        <option value="@model.Id" disabled="@(!model.Enabled)" selected="@(model.Enabled && Model == model.Id)" data-media="@model.MediaType" data-scenarios="@System.Text.Json.JsonSerializer.Serialize(model.Scenarios, System.Text.Json.JsonSerializerOptions.Web)">@model.Name</option>
+                        <option value="@model.Id" disabled="@(!model.Enabled)" selected="@(model.Enabled && Model == model.Id)" data-media="@model.MediaType" data-scenarios="@System.Text.Json.JsonSerializer.Serialize(model.Scenarios, StudioJson.Web)">@model.Name</option>
                     }
                 </select>
             </div>
@@ -70,15 +70,21 @@
                 <strong>Режим</strong>
                 <input type="hidden" name="scenario" />
                 <div id="mode-buttons" role="group" aria-label="Режим генерации"></div>
+                <label class="translation-toggle"><input type="checkbox" id="advanced-editor" /> Расширенный режим</label>
             </div>
-            <div class="prompt-fields">
-            <label class="positive"><strong>Промпт</strong> <textarea name="prompt" rows="4" maxlength="12000" required></textarea></label>
-            <label id="lyrics-label" hidden>Текст песни
-                <textarea name="lyrics" rows="4" maxlength="6000" placeholder="[Verse]"></textarea>
-            </label>
-            <label id="negative-label" hidden>Негативный промпт
-                <textarea name="negativePrompt" disabled rows="2" maxlength="12000" placeholder="Что исключить из изображения"></textarea>
-            </label>
+            <div class="prompt-fields" data-provider="@(TranslationAvailable ? "spla" : null)">
+            <div class="positive">
+                <div class="editor-head"><label for="original-prompt"><strong>Промпт</strong></label></div>
+                <div class="editor-panes"><textarea id="original-prompt" name="prompt" rows="4" maxlength="12000" required></textarea></div>
+            </div>
+            <div id="lyrics-label" hidden>
+                <div class="editor-head"><label for="original-lyrics">Текст песни</label></div>
+                <div class="editor-panes"><textarea id="original-lyrics" name="lyrics" rows="4" maxlength="6000" placeholder="[Verse]"></textarea></div>
+            </div>
+            <div id="negative-label" hidden>
+                <div class="editor-head"><label for="original-negativePrompt">Негативный промпт</label></div>
+                <div class="editor-panes"><textarea id="original-negativePrompt" name="negativePrompt" disabled rows="2" maxlength="12000" placeholder="Что исключить из изображения"></textarea></div>
+            </div>
             </div>
             <div class="parameter-line">
                 <div id="geometry">
@@ -184,6 +190,15 @@
 </div>
 
 @code {
+    private bool TranslationAvailable {
+        get {
+#if STUDIO_TRANSLATION
+            return !string.IsNullOrWhiteSpace(Settings["Translation:BaseUrl"]) && !string.IsNullOrWhiteSpace(Settings["Translation:Model"]);
+#else
+            return false;
+#endif
+        }
+    }
     private bool IsPortfolio => new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/')=="/settings/portfolio";
     [SupplyParameterFromQuery] public string? Model { get; set; }
 }

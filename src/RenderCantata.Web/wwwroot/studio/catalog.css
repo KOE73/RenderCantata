@@ -21,3 +21,6 @@
 
 #ref-list>div:has(.make-first){grid-template-columns:minmax(0,1fr) 28px 28px}
 #ref-list .make-first:hover{color:var(--lu-primary)}
+.language-trial {display:grid;grid-template-columns:2em minmax(0,1fr);column-gap:var(--row-space);margin:.2em 0 0;line-height:1.3}
+.language-trial dt {font-weight:600;color:var(--lu-text-muted)}
+.language-trial dd {margin:0;overflow-wrap:anywhere}

@@ -28,6 +28,12 @@ if (!local || builder.Configuration.GetSection("Domain").Exists())
     throw new InvalidOperationException("Standalone builds accept only local configuration.");
 #endif
 if (local) LocalAccess.Configure(builder);
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Encoder = StudioJson.Encoder);
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o =>
+    o.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
+#if STUDIO_TRANSLATION
+builder.Services.AddHttpClient("Translation").AddHttpMessageHandler(() => new TranslationJsonHandler());
+#endif
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<UiText>();
 builder.Services.AddSingleton(new ShellOptions
@@ -88,7 +94,8 @@ if (!local)
 builder.Services.AddAuthorization();
 #endif
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddMcpServer().WithHttpTransport().WithTools<RenderCantataMcpTools>();
+builder.Services.AddMcpServer().WithHttpTransport().WithTools<RenderCantataMcpTools>(
+    new System.Text.Json.JsonSerializerOptions(ModelContextProtocol.McpJsonUtilities.DefaultOptions) { Encoder = StudioJson.Encoder });
 builder.Services.AddSingleton<GenerationStore>();
 builder.Services.AddSingleton<GenerationAccess>();
 builder.Services.AddHttpClient("ComfyUI", client => client.BaseAddress = new Uri(builder.Configuration["ComfyUI:BaseUrl"]!));
@@ -160,6 +167,8 @@ app.Use(async (context, next) =>
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
+        await McpUnicode.WriteAsync(context, next);
+        return;
     }
     await next();
 });
