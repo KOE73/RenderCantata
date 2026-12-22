@@ -1,10 +1,16 @@
-function resultViewer(dialog, name, download) {
+function resultViewer(dialog, name, download, {queue = false} = {}) {
     const get=id=>dialog.querySelector('#'+id);
     const current=get('current-result'), parent=get('parent-result');
     const lock=get('view-lock'),compare=get('view-compare');
     const prev=get('view-prev'),next=get('view-next');
     const strip=get('view-strip'),divider=get('view-divider'),toggle=get('view-list');
     const body=strip.parentElement;
+    if(queue){
+        dialog.setAttribute('aria-label','Просмотр результатов очереди');
+        strip.setAttribute('aria-label','Результаты очереди');
+        toggle.dataset.tooltip='Показать или скрыть список результатов';
+        compare.closest('label').hidden=true;
+    }
     function resizeStrip(value){
         const w=Math.max(76,Math.min(360,Math.round(value)));
         body.style.setProperty('--strip',w+'px');
@@ -32,9 +38,16 @@ function resultViewer(dialog, name, download) {
     function thumbnails(){
         strip.replaceChildren(...list.map((job,i)=>{
             const button=document.createElement('button'),img=new Image(),label=document.createElement('span');
-            img.loading='lazy';img.alt='';img.src=job.resultUrl;
+            img.loading='lazy';img.alt='';
             label.textContent='#'+job.number+' · '+name(job);
-            button.type='button';button.append(img,label);
+            button.type='button';
+            if(hasImage(job)){img.src=job.resultUrl;button.append(img);}
+            else {
+                const icon=document.createElement('i');
+                icon.className=studioMedia.kind(job)==='video'?'ti ti-video':'ti ti-music';
+                button.append(icon);
+            }
+            button.append(label);
             button.setAttribute('aria-label',label.textContent);
             button.onclick=()=>show(i);
             return button;
@@ -52,7 +65,7 @@ function resultViewer(dialog, name, download) {
         for(const pane of panes){
             if(pane.hidden)continue;
             const box=host(pane),job=pane.job,img=box.firstElementChild;
-            if(!job||!img||!job.width||!job.height)continue;
+            if(!hasImage(job)||!img||!job.width||!job.height)continue;
             const fit=Math.min(box.clientWidth/job.width,box.clientHeight/job.height);
             const z=scale??fit,w=job.width*z,h=job.height*z;
             const dx=Math.max(0,(w-box.clientWidth)/2),dy=Math.max(0,(h-box.clientHeight)/2);
@@ -81,7 +94,7 @@ function resultViewer(dialog, name, download) {
             e.preventDefault();
             if(pane.view)zoom(pane.view.z*(e.deltaY<0?1.2:1/1.2),pane,e);
         },{passive:false});
-        box.ondblclick=e=>scale===null?zoom(Math.max(1,pane.view.z*2),pane,e):reset();
+        box.ondblclick=e=>!pane.view?undefined:scale===null?zoom(Math.max(1,pane.view.z*2),pane,e):reset();
         box.onpointerdown=e=>{
             if(e.button!==0||!box.classList.contains('movable'))return;
             e.preventDefault();box.setPointerCapture(e.pointerId);
@@ -98,10 +111,12 @@ function resultViewer(dialog, name, download) {
         box.onlostpointercapture=()=>drag=null;
     }
     function paint(pane,job){
-        pane.hidden=!job;pane.job=job;
+        pane.hidden=!job;pane.job=job;pane.view=null;
+        host(pane).classList.remove('movable');
         if(!job){studioMedia.clear(host(pane));return;}
         const caption=pane.querySelector('figcaption');
-        caption.textContent='#'+job.number+' · '+name(job)+' · '+job.width+' × '+job.height+' · '+job.prompt;
+        caption.textContent=['#'+job.number,name(job),job.width && job.height ? job.width+' × '+job.height : '',
+            queue ? new Date(job.queuedUtc).toLocaleString('ru-RU') : job.prompt].filter(Boolean).join(' · ');
         caption.dataset.tooltip=caption.textContent;
         host(pane).classList.toggle('alpha-preview',['rgba','extract'].includes(job.scenarioId));
         const img=studioMedia.show(host(pane),job);
@@ -116,6 +131,7 @@ function resultViewer(dialog, name, download) {
         if(!strip.hidden)strip.children[i].scrollIntoView({block:'nearest'});
         const job=list[i],source=list.find(j=>j.id===job.parentId);
         compare.disabled=!source;
+        get('view-minus').parentElement.hidden=lock.closest('label').hidden=!hasImage(job);
         paint(parent,compare.checked?source:null);
         paint(current,job);
         prev.disabled=i===0;next.disabled=i===list.length-1;
@@ -127,19 +143,20 @@ function resultViewer(dialog, name, download) {
     prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1);
     get('view-fit').onclick=reset;
     get('view-native').onclick=()=>zoom(1);
-    get('view-minus').onclick=()=>zoom(current.view.z/1.25);
-    get('view-plus').onclick=()=>zoom(current.view.z*1.25);
+    get('view-minus').onclick=()=>current.view&&zoom(current.view.z/1.25);
+    get('view-plus').onclick=()=>current.view&&zoom(current.view.z*1.25);
     get('view-close').onclick=()=>dialog.close();
     dialog.onkeydown=e=>{
-        if(e.altKey||e.ctrlKey||e.metaKey)return;
+        if(e.altKey||e.ctrlKey||e.metaKey||e.target instanceof HTMLMediaElement)return;
+        if(!hasImage(list[index])&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
         const action=({ArrowLeft:prev,ArrowRight:next,'+':get('view-plus'),'=':get('view-plus'),'-':get('view-minus'),'0':get('view-fit'),'1':get('view-native')})[e.key];
         if(action){e.preventDefault();action.click();}
     };
     const observer=new ResizeObserver(layout);
     dialog.onclose=()=>{observer.disconnect();for(const p of panes)paint(p,null);list=[];strip.replaceChildren();drag=null;};
     return (jobs,job)=>{
-        if(!hasImage(job))return;
-        list=jobs.slice().reverse().map((j,i)=>({...j,number:i+1})).filter(hasImage);
+        if(!job.resultUrl||(!queue&&!hasImage(job)))return;
+        list=(queue?jobs:jobs.slice().reverse()).map((j,i)=>({...j,number:i+1})).filter(j=>queue?j.resultUrl:hasImage(j));
         compare.checked=false;
         thumbnails();
         scale=null;cx=cy=.5;

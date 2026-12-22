@@ -537,53 +537,18 @@
         heading.before(controls);
         controls.append(heading);
         controls.insertAdjacentHTML('beforeend', `
-            <label><input type="checkbox"> Предпросмотр</label>
+            <label><input type="checkbox"> Миниатюры</label>
             <input type="range" min="40" max="240" step="8" aria-label="Размер миниатюр в пикселях">
             <output></output>`);
         const [enabled, size] = controls.querySelectorAll('input');
         enabled.checked = localStorage.getItem('queue.preview') === 'true';
         size.value = localStorage.getItem('queue.size') || '80';
-        const hover=studioMedia.hover(panel.querySelector('.queue-table'),panel);
-        const viewer = document.createElement('dialog');
-        viewer.className = 'queue-viewer';
-        viewer.setAttribute('aria-label', 'Просмотр результатов');
-        viewer.innerHTML = `
-            <section class="queue-media"></section>
-            <div aria-live="polite"></div>
-            <button type="button" aria-label="Предыдущее изображение" data-tooltip="Предыдущее изображение (←)">‹</button>
-            <button type="button" aria-label="Следующее изображение" data-tooltip="Следующее изображение (→)">›</button>
-            <button type="button" aria-label="Закрыть" data-tooltip="Вернуться к очереди (Esc)" autofocus>×</button>`;
-        panel.append(viewer);
-        const save = document.createElement('a');
-        save.className = 'queue-save';
-        save.textContent = 'Скачать PNG';
-        viewer.append(save);
-        const [prev, nextImage, close] = viewer.querySelectorAll('button');
-        const picture = viewer.querySelector('.queue-media');
-        const caption = viewer.querySelector('div');
-        let gallery = [], current = 0;
-        function show(index) {
-            hover.hide();
-            current = (index + gallery.length) % gallery.length;
-            const job = gallery[current];
-            studioMedia.show(picture,job);
-            save.textContent='Скачать '+studioMedia.extension(job).toUpperCase();
-            save.href = job.resultUrl;
-            save.download = job.fileName;
-            caption.textContent = (current + 1) + ' / ' + gallery.length + ' · ' + job.model + ' · ' + dateText(job.queuedUtc);
-            prev.disabled = nextImage.disabled = gallery.length < 2;
-            if (!viewer.open) viewer.showModal();
-        }
-        close.onclick = () => viewer.close();
-        prev.onclick = () => show(current - 1);
-        nextImage.onclick = () => show(current + 1);
-        viewer.onkeydown = e => {
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                e.preventDefault();
-                show(current + (e.key === 'ArrowLeft' ? -1 : 1));
-            }
-        };
-        viewer.onclose = () => studioMedia.clear(picture);
+        const openResult = resultViewer(panel.querySelector('#result-dialog'), job => job.model,
+            (link, job) => {
+                link.href = job.resultUrl;
+                link.download = job.fileName;
+                link.textContent = 'Скачать ' + job.fileName.split('.').pop().toUpperCase();
+            }, { queue: true });
 
         function updateSize() {
             panel.style.setProperty('--thumb', size.value + 'px');
@@ -600,14 +565,18 @@
         };
         function renderButton(button) {
             button.textContent = '';
-            if (button.dataset.kind!=='image') { button.textContent='Воспроизвести'; return; }
-            if (enabled.checked) {
+            const image = button.dataset.kind === 'image';
+            const icon = document.createElement('i');
+            icon.className = image ? 'ti ti-eye' : 'ti ti-player-play';
+            icon.setAttribute('aria-hidden','true');
+            button.append(icon);
+            if (enabled.checked && image) {
                 const img = new Image();
                 img.loading = 'lazy';
-                img.alt = 'Открыть PNG';
+                img.alt = '';
                 img.src = button.dataset.url;
-                button.append(img);
-            } else button.textContent = 'Открыть PNG';
+                button.prepend(img);
+            }
         }
         updateSize();
         let snapshot;
@@ -640,12 +609,8 @@
                             button.dataset.kind=studioMedia.kind(job);
                             button.dataset.url = job.resultUrl;
                             button.setAttribute('aria-label', 'Открыть результат · ' + job.model + ' · ' + dateText(job.queuedUtc));
-                            hover.attach(button,job);
-
-                            button.onclick = () => {
-                                gallery = results;
-                                show(results.indexOf(job));
-                            };
+                            button.dataset.tooltip = 'Открыть результат';
+                            button.onclick = () => openResult(results,job);
                             renderButton(button);
                             result.append(button);
                         }

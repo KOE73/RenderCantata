@@ -52,3 +52,9 @@
 #delete-attempt p {margin:var(--space) 0}
 #delete-attempt form {display:flex;justify-content:end;gap:var(--space)}
 #delete-attempt output,#delete-confirm {color:var(--lu-danger)}
+
+#result-dialog .viewer-tools [hidden] {display:none}
+#result-dialog .media-host:has(audio,video) {cursor:auto;touch-action:auto}
+#result-dialog .media-host :is(audio,video) {max-width:100%;max-height:100%}
+#result-dialog .media-host audio {width:min(90%,640px)}
+#view-strip button > i {font-size:2rem}
