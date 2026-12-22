@@ -11,41 +11,25 @@
     }
     else
     {
-    <p> Клиент с поддержкой Windows Negotiate может использовать его напрямую из доменной сессии.</p>
-    <p>Для SPLA и клиентов без Windows Negotiate сохраните <a href="/mcp-guide/bridge">Connect-RenderCantataMcp.ps1</a> на компьютер с агентом. Скрипт запускается через stdio с доменной учёткой процесса SPLA. Он использует доверенный сертификат и текущую учётку Windows.</p>
-    <h2>SPLA</h2>
-    <p>Добавьте этот сервер в раздел внешних MCP проекта <code>.spla</code>, дополнив существующий список <code>mcp.servers</code>. Замените путь на фактический путь к скачанному скрипту. Перезапустите <code>spla serve</code> для применения.</p>
-    <pre>@SplaConfig</pre>
-    <h2>Промпт для агента</h2>
-    <pre class="mcp-prompt">@AgentPrompt</pre>
-    <p>Результат доступен по HTTPS владельцу задачи. Если предпросмотр в агенте открывается без доменной учётки, используйте ссылку в браузере.</p>
+        <p>Для SPLA укажите адрес выше, транспорт Streamable HTTP и <code>use_default_credentials: true</code>. Запрос идёт под учётной записью процесса клиента. Используйте точное имя сервера, схему HTTPS и порт.</p>
     }
+    <h2>Файлы чата</h2>
+    <p>Вызовите <code>list_models</code> и выберите режим. В <code>references</code> передайте вложения в нужном порядке. До четырёх PNG или JPEG по 10 МиБ с учётом лимитов режима и клиента. SPLA распознаёт файловые параметры по схеме MCP и отправляет байты напрямую. Настраивать file_bindings не требуется.</p>
+    <p>Пример для агента SPLA. Подставьте идентификатор фотографии из текущего чата.</p>
+    <pre class="mcp-prompt">@AgentPrompt</pre>
+    <h2>Получение результата</h2>
+    <p>Передайте возвращённый <code>id</code> в <code>wait_generation</code>. Ожидание по умолчанию 60 секунд, максимум 120. При статусе Queued или Running повторите ожидание с тем же id. Для разовой проверки используйте <code>get_generation</code>.</p>
+    <p>Готовый файл приходит владельцу заявки отдельным блоком изображения, аудио или встроенного ресурса. Прогресс показывает этапы работы. Для следующей правки выберите полученное вложение.</p>
 </section>
 
 @code {
-    private const string SplaConfig = """
-        mcp:
-          servers:
-            - id: rendercantata
-              name: RenderCantata
-              transport: stdio
-              command: pwsh
-              args:
-                - -NoProfile
-                - -File
-                - '<absolute-path-to-bridge>/Connect-RenderCantataMcp.ps1'
-        """;
-
     private const string AgentPrompt = """
-        Подключи внешний MCP RenderCantata к текущему проекту SPLA через stdio по схеме выше.
-        Используй скачанный Connect-RenderCantataMcp.ps1 и его абсолютный путь. Сохрани остальные MCP-записи.
-        После подключения вызови rendercantata_list_models и rendercantata_get_queue.
-        Когда я попрошу изображение, поставь задачу через rendercantata_enqueue_generation.
-        Для правки скачай свежий мост и передай фото через references. Пример для Qwen
-        {"model":"qwen","scenario":"edit","prompt":"Убери ведро у бассейна, сохрани остальную сцену","references":["file:pool.jpg"]}
-        Файл pool.jpg должен лежать в папке RenderCantata-References профиля пользователя на компьютере моста.
-        Клиент с прямым HTTP-подключением передаёт в references содержимое PNG или JPEG в Base64.
-        Для точечной правки выбери mask и передай regions, например [{"x":0.1,"y":0.6,"width":0.2,"height":0.2}].
-        Проверь её через rendercantata_get_generation и верни HTTPS-ссылку на PNG и время рендера.
+        enqueue_generation
+        {
+          "model": "qwen",
+          "scenario": "edit",
+          "prompt": "Убери ведро у бассейна, сохрани остальную сцену",
+          "references": ["attachment://chat/…"]
+        }
         """;
 }

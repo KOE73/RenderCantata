@@ -18,7 +18,7 @@ internal sealed class McpPhotos : IDisposable
             {
                 var content = photo?.Trim() ?? "";
                 if (content.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
-                    throw new McpException("Обновите мост PowerShell для file: или передайте Base64.");
+                    throw new McpException("Передайте содержимое фото через бинарный параметр клиента.");
                 if (content.StartsWith("data:image/png;base64,", StringComparison.OrdinalIgnoreCase) ||
                     content.StartsWith("data:image/jpeg;base64,", StringComparison.OrdinalIgnoreCase))
                     content = content[(content.IndexOf(',') + 1)..];

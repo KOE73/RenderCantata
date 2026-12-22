@@ -95,7 +95,13 @@ builder.Services.AddAuthorization();
 #endif
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMcpServer().WithHttpTransport().WithTools<RenderCantataMcpTools>(
-    new System.Text.Json.JsonSerializerOptions(ModelContextProtocol.McpJsonUtilities.DefaultOptions) { Encoder = StudioJson.Encoder });
+    new System.Text.Json.JsonSerializerOptions(ModelContextProtocol.McpJsonUtilities.DefaultOptions) { Encoder = StudioJson.Encoder })
+    .WithRequestFilters(filters => filters.AddListToolsFilter(next => async (context, token) =>
+    {
+        var result = await next(context, token);
+        McpBinarySchema.Annotate(result);
+        return result;
+    }));
 builder.Services.AddSingleton<GenerationStore>();
 builder.Services.AddSingleton<GenerationAccess>();
 builder.Services.AddHttpClient("ComfyUI", client => client.BaseAddress = new Uri(builder.Configuration["ComfyUI:BaseUrl"]!));
@@ -108,6 +114,13 @@ if (Uri.TryCreate(publicUrl, UriKind.Absolute, out var publicUri) && publicUri.S
 {
     app.Use(async (context, next) =>
     {
+        if (context.Request.Path.StartsWithSegments("/mcp") &&
+            (!context.Request.IsHttps || context.Request.Host.Port.GetValueOrDefault(443) != publicUri.Port ||
+             !string.Equals(context.Request.Host.Host, publicUri.Host, StringComparison.OrdinalIgnoreCase)))
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
         if (!context.Request.IsHttps ||
             !string.Equals(context.Request.Host.Host, publicUri.Host, StringComparison.OrdinalIgnoreCase))
         {
